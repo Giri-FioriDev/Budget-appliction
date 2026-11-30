@@ -2947,6 +2947,14 @@
         .outing-group { border-radius: 14px; }
         a { color: var(--ink); text-decoration-color: rgba(241, 237, 228, 0.4); }
 
+        /* Heatmap: cells pop in as a diagonal wave, like a contribution graph filling up */
+        @keyframes hmPop {
+            0%   { opacity: 0; transform: scale(0.4); }
+            60%  { opacity: 1; transform: scale(1.08); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .heatmap-cell.hm-wave { animation: hmPop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 38ms); }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
         }
@@ -5338,6 +5346,7 @@
                     data: { labels, datasets: [{ label: 'Income', data: inc, backgroundColor: 'rgba(241, 237, 228, 0.85)', borderRadius: 3 }] },
                     options: {
                         responsive: true, maintainAspectRatio: false,
+                        animation: { duration: 800, easing: 'easeOutCubic', delay: (c) => (c.type === 'data' && c.mode === 'default' && !c.dropped) ? c.dataIndex * 70 + c.datasetIndex * 120 : 0 },
                         scales: { x: { ...axes.x, stacked: false }, y: { ...axes.y, stacked: false } },
                         plugins: { legend: { display: false }, tooltip: tip }
                     }
@@ -5361,6 +5370,7 @@
                     },
                     options: {
                         responsive: true, maintainAspectRatio: false,
+                        animation: { duration: 800, easing: 'easeOutCubic', delay: (c) => (c.type === 'data' && c.mode === 'default' && !c.dropped) ? c.dataIndex * 70 + c.datasetIndex * 120 : 0 },
                         interaction: { mode: 'index', intersect: false },
                         scales: axes,
                         plugins: { legend: { labels: { color: '#e8ecf2', usePointStyle: true } }, tooltip: tip }
@@ -5693,6 +5703,7 @@
 
         let activeHeatmapDetailDate = null;
 
+        let heatmapWaveMonth = null;
         function renderHeatmap() {
             const fmt = getFormatter();
             if (!selectedMonthKey || !selectedMonthKey.includes('-')) return;
@@ -5790,12 +5801,20 @@
             }
 
             const todayStr = getTodayString();
+            // Play the wave once per month, and only when the grid is actually on screen
+            const playWave = grid.offsetParent !== null && heatmapWaveMonth !== selectedMonthKey;
+            if (playWave) heatmapWaveMonth = selectedMonthKey;
 
             for (let d = 1; d <= daysInMonth; d++) {
                 const dayStr = `${selectedMonthKey}-${String(d).padStart(2, '0')}`;
                 const dData = dayMap[dayStr];
                 const cell = document.createElement('div');
                 cell.className = 'heatmap-cell';
+                if (playWave) {
+                    const slot = startOffset + d - 1;
+                    cell.classList.add('hm-wave');
+                    cell.style.setProperty('--i', (slot % 7) + Math.floor(slot / 7));
+                }
                 cell.setAttribute('data-date', dayStr);
 
                 if (dayStr === todayStr) {
