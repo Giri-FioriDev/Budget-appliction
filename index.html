@@ -10,7 +10,7 @@
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./icon-192.png">
-    <meta name="theme-color" content="#0d1117">
+    <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Budget">
@@ -2457,6 +2457,206 @@
             }
         }
     </style>
+    <style id="theme-oled-glass">
+        /* ===== OLED dark + Glassmorphism theme (overrides the base styles above) ===== */
+        :root {
+            --color-canvas-default: #000000;
+            --color-canvas-subtle: rgba(255, 255, 255, 0.04);
+            --color-border-default: rgba(255, 255, 255, 0.12);
+            --color-border-muted: rgba(255, 255, 255, 0.07);
+            --color-fg-default: #e8ecf2;
+            --color-fg-muted: #98a2b3;
+            --color-accent-fg: #5aa2ff;
+            --color-accent-muted: rgba(90, 162, 255, 0.35);
+            --color-success-fg: #34d399;
+            --color-success-bg: #10b981;
+            --color-success-hover: #34d399;
+            --color-danger-fg: #ff6b6b;
+            --color-btn-bg: rgba(255, 255, 255, 0.06);
+            --color-btn-border: rgba(255, 255, 255, 0.14);
+            --color-btn-hover-bg: rgba(255, 255, 255, 0.12);
+            --radius-md: 10px;
+            --radius-lg: 20px;
+
+            --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+            --glass-bg-strong: linear-gradient(145deg, rgba(34, 38, 48, 0.82) 0%, rgba(14, 16, 22, 0.88) 100%);
+            --glass-blur: blur(24px) saturate(160%);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.10);
+            --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        html { background: #000; }
+
+        body {
+            background-color: #000;
+            background-image: none;
+        }
+
+        /* Soft ambient light behind the glass (true black everywhere else) */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(600px 420px at 12% 8%, rgba(90, 162, 255, 0.16), transparent 70%),
+                radial-gradient(560px 420px at 90% 22%, rgba(167, 112, 255, 0.13), transparent 70%),
+                radial-gradient(640px 460px at 55% 105%, rgba(52, 211, 153, 0.10), transparent 70%),
+                #000;
+        }
+
+        /* Glass surfaces */
+        .card, .donut-card, .heatmap-card, .balance-hero-card, .settlement-card,
+        .person-breakdown-card, .split-box, .export-section, .target-box,
+        .heatmap-detail-panel, .heatmap-detail-metric-card, .stat-pill {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: var(--glass-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .donut-card, .heatmap-detail-metric-card, .split-box, .stat-pill {
+            border-radius: 16px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .balance-hero-card {
+            background:
+                radial-gradient(500px 220px at 0% 0%, rgba(90, 162, 255, 0.18), transparent 70%),
+                var(--glass-bg);
+        }
+
+        .card-header h2 { border-bottom-color: rgba(255, 255, 255, 0.08); letter-spacing: -0.01em; }
+
+        /* Navigation: floating glass pill with glowing active tab */
+        .UnderlineNav {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: var(--glass-border);
+            border-radius: 999px;
+            padding: 6px;
+            gap: 4px;
+            box-shadow: var(--glass-shadow);
+        }
+        .UnderlineNav-item {
+            border: none;
+            border-radius: 999px;
+            color: var(--color-fg-muted);
+            height: auto;
+        }
+        .UnderlineNav-item:hover { background: rgba(255, 255, 255, 0.08); border-radius: 999px; color: #fff; }
+        .UnderlineNav-item.active {
+            color: #fff;
+            background: linear-gradient(145deg, rgba(90, 162, 255, 0.35), rgba(167, 112, 255, 0.25));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 18px rgba(90, 162, 255, 0.25);
+        }
+
+        /* Inputs */
+        input, select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius-md);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        input::placeholder { color: rgba(152, 162, 179, 0.6); }
+        input:focus, select:focus {
+            border-color: var(--color-accent-fg);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px var(--color-accent-muted), 0 0 20px rgba(90, 162, 255, 0.18);
+        }
+        .month-input { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); }
+        .month-input:hover { border-color: rgba(255, 255, 255, 0.35); }
+
+        /* Buttons */
+        button {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius-md);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        button:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.28); }
+        button:active { transform: translateY(1px); }
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: rgba(255, 255, 255, 0.22);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 18px rgba(16, 185, 129, 0.35);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 24px rgba(52, 211, 153, 0.45);
+        }
+
+        /* Tables */
+        .table-container {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        table, th, td { background: transparent; }
+        th { color: var(--color-fg-muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        td { border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        tbody tr { transition: background var(--transition); }
+        tbody tr:hover { background: rgba(255, 255, 255, 0.05); }
+
+        /* Modals */
+        .modal-overlay, .calc-modal-overlay {
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .modal-container, .calc-modal-container {
+            background: var(--glass-bg-strong);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 24px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+        .modal-footer { background: rgba(255, 255, 255, 0.03); border-top-color: rgba(255, 255, 255, 0.08); }
+
+        /* Toasts + copy list */
+        .toast {
+            background: var(--glass-bg-strong);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-left-width: 4px;
+            border-radius: 14px;
+        }
+        #copyTxList label { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.09); border-radius: 12px; }
+        #copyTxList label:hover { background: rgba(255, 255, 255, 0.08); }
+
+        /* Typography polish */
+        header h1 { background: linear-gradient(180deg, #fff 30%, #9fb4d6); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-shadow: none; }
+        a { color: var(--color-accent-fg); }
+
+        /* Slim OLED scrollbars */
+        * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+
+        /* Fallbacks: no blur support or user prefers less transparency -> solid dark surfaces */
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            :root { --glass-bg: #0c0e13; --glass-bg-strong: #10131a; }
+        }
+        @media (prefers-reduced-transparency: reduce) {
+            :root { --glass-bg: #0c0e13; --glass-bg-strong: #10131a; --glass-blur: none; }
+        }
+        @media (max-width: 640px) {
+            :root { --radius-lg: 16px; }
+            .UnderlineNav { border-radius: 16px; }
+        }
+    </style>
 </head>
 
 <body>
@@ -3455,9 +3655,10 @@
     <style>
         .recurring-check { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--color-fg-muted); cursor: pointer; }
         .recurring-check input { width: auto; margin: 0; }
-        #copyTxList { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+        #copyTxList { display: flex; flex-direction: column; gap: 6px; }
         #copyTxList label { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 8px; border: 1px solid var(--color-border-muted); border-radius: 6px; cursor: pointer; }
         #copyTxList label input { width: auto; margin: 0; }
+        #copyTxList .copy-repeat { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--color-fg-muted); white-space: nowrap; padding-left: 8px; border-left: 1px solid var(--color-border-muted); }
         #copyTxList .copy-amt { margin-left: auto; white-space: nowrap; }
         #copyTxList .copy-dupe { opacity: .55; }
     </style>
@@ -3470,15 +3671,23 @@
                 </div>
                 <button type="button" class="modal-close-btn" onclick="closeCopyModal()">✕</button>
             </div>
-            <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px;">
-                <div class="form-group">
-                    <label for="copySourceMonth">Copy from</label>
-                    <input type="month" id="copySourceMonth" onchange="renderCopyList()">
+            <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; flex: 1 1 auto; min-height: 0;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label for="copySourceMonth">Copy from</label>
+                        <input type="month" id="copySourceMonth" onchange="renderCopyList()">
+                    </div>
+                    <div class="form-group">
+                        <label for="copyTargetMonth">Copy to</label>
+                        <input type="month" id="copyTargetMonth" onchange="renderCopyList()">
+                    </div>
                 </div>
-                <div style="display:flex; gap:12px; font-size:12px;">
+                <div style="display:flex; gap:12px; font-size:12px; flex-wrap: wrap;">
                     <a href="#" onclick="toggleCopyAll(true); return false;">Select all</a>
                     <a href="#" onclick="toggleCopyAll(false); return false;">Select none</a>
-                    <a href="#" onclick="selectRecurringOnly(); return false;">Only 🔁 repeating</a>
+                    <a href="#" onclick="selectRecurringOnly(); return false;">Select only 🔁 repeating</a>
+                    <a href="#" onclick="toggleCopyRepeat(true); return false;">Make all repeat</a>
+                    <a href="#" onclick="toggleCopyRepeat(false); return false;">Make none repeat</a>
                 </div>
                 <div id="copyTxList"></div>
             </div>
@@ -4256,11 +4465,14 @@
         }
 
         let copySourceTxs = [];
+        const shiftMonth = (key, delta) => {
+            const [y, m] = key.split('-').map(Number);
+            const d = new Date(y, m - 1 + delta, 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        };
         window.openCopyModal = function () {
-            const [y, m] = selectedMonthKey.split('-').map(Number);
-            const prev = new Date(y, m - 2, 1);
-            document.getElementById('copySourceMonth').value = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
-            document.getElementById('copyModalSubtitle').textContent = `Copy entries into ${selectedMonthKey}. Dates keep the same day of month.`;
+            document.getElementById('copySourceMonth').value = shiftMonth(selectedMonthKey, -1);
+            document.getElementById('copyTargetMonth').value = selectedMonthKey;
             renderCopyList();
             document.getElementById('copyModal').style.display = 'flex';
         };
@@ -4269,54 +4481,93 @@
         };
         window.renderCopyList = function () {
             const src = document.getElementById('copySourceMonth').value;
+            const dst = document.getElementById('copyTargetMonth').value;
             const list = document.getElementById('copyTxList');
+            const confirmBtn = document.getElementById('copyConfirmBtn');
             const fmt = getFormatter();
-            copySourceTxs = transactions.filter(t => src && t.date && t.date.startsWith(src))
-                .sort((a, b) => a.date.localeCompare(b.date));
-            if (src === selectedMonthKey) {
-                list.innerHTML = '<div class="empty-state">Pick a month other than the active one.</div>';
-                copySourceTxs = [];
+            document.getElementById('copyModalSubtitle').textContent = 'Pick the entries to copy. Dates keep the same day of the month.';
+            copySourceTxs = [];
+            confirmBtn.textContent = 'Copy selected';
+            if (!src || !dst) {
+                list.innerHTML = '<div class="empty-state">Choose both a source and a target month.</div>';
                 return;
             }
+            if (src === dst) {
+                list.innerHTML = '<div class="empty-state">Source and target months must be different.</div>';
+                return;
+            }
+            copySourceTxs = transactions.filter(t => t.date && t.date.startsWith(src))
+                .sort((a, b) => a.date.localeCompare(b.date));
             if (!copySourceTxs.length) {
-                list.innerHTML = `<div class="empty-state">No transactions in ${src || 'that month'}.</div>`;
+                list.innerHTML = `<div class="empty-state">No transactions in ${esc(src)}.</div>`;
                 return;
             }
             list.innerHTML = '';
             copySourceTxs.forEach((t, i) => {
-                const dupe = isDuplicateIn(selectedMonthKey, { ...t, seriesId: t.recurring ? (t.seriesId || t.id) : undefined });
-                const label = document.createElement('label');
-                if (dupe) label.className = 'copy-dupe';
+                const dupe = isDuplicateIn(dst, { ...t, seriesId: t.recurring ? (t.seriesId || t.id) : undefined });
+                const row = document.createElement('label');
+                if (dupe) row.className = 'copy-dupe';
                 const cb = document.createElement('input');
                 cb.type = 'checkbox';
+                cb.className = 'copy-pick';
                 cb.dataset.idx = i;
                 cb.checked = !dupe;
                 const text = document.createElement('span');
-                text.textContent = `${t.recurring ? '🔁 ' : ''}${t.category} · ${t.type}${dupe ? ' (already in this month)' : ''}`;
+                text.textContent = `${t.category} · ${t.type}${dupe ? ' (already in target)' : ''}`;
                 const amt = document.createElement('span');
                 amt.className = 'copy-amt';
                 amt.textContent = fmt.format(t.amount);
-                label.append(cb, text, amt);
-                list.appendChild(label);
+                const rep = document.createElement('span');
+                rep.className = 'copy-repeat';
+                rep.title = 'Make this a repeating monthly transaction';
+                const repCb = document.createElement('input');
+                repCb.type = 'checkbox';
+                repCb.className = 'copy-repeat-cb';
+                repCb.dataset.idx = i;
+                repCb.checked = !!t.recurring;
+                rep.append(repCb, document.createTextNode('🔁 Repeat'));
+                row.append(cb, text, amt, rep);
+                list.appendChild(row);
             });
         };
         window.toggleCopyAll = function (on) {
-            document.querySelectorAll('#copyTxList input[type=checkbox]').forEach(cb => cb.checked = on);
+            document.querySelectorAll('#copyTxList .copy-pick').forEach(cb => cb.checked = on);
         };
         window.selectRecurringOnly = function () {
-            document.querySelectorAll('#copyTxList input[type=checkbox]').forEach(cb => {
+            document.querySelectorAll('#copyTxList .copy-pick').forEach(cb => {
                 cb.checked = !!copySourceTxs[cb.dataset.idx].recurring;
             });
         };
+        window.toggleCopyRepeat = function (on) {
+            document.querySelectorAll('#copyTxList .copy-repeat-cb').forEach(cb => cb.checked = on);
+        };
         window.confirmCopy = async function () {
-            const picked = [...document.querySelectorAll('#copyTxList input[type=checkbox]:checked')]
-                .map(cb => copySourceTxs[cb.dataset.idx]);
-            if (!picked.length) { alert('Select at least one transaction.'); return; }
+            const dst = document.getElementById('copyTargetMonth').value;
+            const picks = [...document.querySelectorAll('#copyTxList .copy-pick:checked')];
+            if (!dst || !picks.length) { alert('Select at least one transaction.'); return; }
+            const items = picks.map((cb, n) => {
+                const t = copySourceTxs[cb.dataset.idx];
+                const repeat = document.querySelector(`#copyTxList .copy-repeat-cb[data-idx="${cb.dataset.idx}"]`).checked;
+                const copy = buildCopy({ ...t, recurring: false }, dst, n);
+                if (repeat) {
+                    copy.recurring = true;
+                    copy.seriesId = t.seriesId || t.id;
+                }
+                return copy;
+            });
             const btn = document.getElementById('copyConfirmBtn');
             btn.disabled = true;
             try {
-                await writeCopies(picked.map((t, i) => buildCopy({ ...t, seriesId: t.recurring ? (t.seriesId || t.id) : undefined }, selectedMonthKey, i)));
+                await writeCopies(items);
                 closeCopyModal();
+                if (dst !== selectedMonthKey) {
+                    selectedMonthKey = dst;
+                    const mInput = document.getElementById('selectedMonthInput');
+                    if (mInput) mInput.value = dst;
+                    updateIncomeForMonth();
+                    updateDashboard();
+                }
+                alert(`Copied ${items.length} transaction${items.length === 1 ? '' : 's'} to ${dst}.`);
             } catch (err) {
                 alert('Copy failed: ' + err.message);
             } finally {
