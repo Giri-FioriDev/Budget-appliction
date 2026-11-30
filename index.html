@@ -2818,13 +2818,24 @@
                         </div>
                     </div>
 
-                    <div class="card">
-                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                            <h2 style="border-bottom: none; margin: 0; padding: 0;">Income vs Expenses by Month</h2>
-                            <span id="trendSummary" style="font-size: 0.75rem; color: var(--color-fg-muted);"></span>
+                    <div class="trend-grid">
+                        <div class="card">
+                            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <h2 style="border-bottom: none; margin: 0; padding: 0;">💰 Income by Month</h2>
+                                <span id="incomeTrendSummary" style="font-size: 0.75rem; color: var(--color-fg-muted);"></span>
+                            </div>
+                            <div class="chart-container" style="height: 280px;">
+                                <canvas id="monthlyIncomeChart"></canvas>
+                            </div>
                         </div>
-                        <div class="chart-container" style="height: 300px;">
-                            <canvas id="monthlyTrendChart"></canvas>
+                        <div class="card">
+                            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <h2 style="border-bottom: none; margin: 0; padding: 0;">💸 Expenses by Month</h2>
+                                <span id="expenseTrendSummary" style="font-size: 0.75rem; color: var(--color-fg-muted);"></span>
+                            </div>
+                            <div class="chart-container" style="height: 280px;">
+                                <canvas id="monthlyExpenseChart"></canvas>
+                            </div>
                         </div>
                     </div>
 
@@ -3706,6 +3717,8 @@
         .subnav { display: inline-flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); align-self: flex-start; }
         .subnav-item { border-radius: 999px; border: none; background: transparent; height: 32px; box-shadow: none; color: var(--color-fg-muted); }
         .subnav-item.active { background: linear-gradient(145deg, rgba(90,162,255,.35), rgba(167,112,255,.25)); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+        .trend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        @media (max-width: 860px) { .trend-grid { grid-template-columns: 1fr; } }
         .outing-stats { display: flex; gap: 10px; flex-wrap: wrap; }
         .outing-stats .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); }
         .outing-stats .pill strong { color: #fff; }
@@ -4876,6 +4889,7 @@
                             renderHeatmap();
                             if (overviewChart) overviewChart.resize();
                             if (trendChart) trendChart.resize();
+                            if (expenseTrendChart) expenseTrendChart.resize();
                         } catch (err) {
                             console.error("Tab switch heatmap render error:", err);
                         }
@@ -4977,68 +4991,86 @@
             }).join('');
         }
 
-        let trendChart = null;
+        let trendChart = null;          // income chart
+        let expenseTrendChart = null;   // expense chart (stacked by bucket)
         function updateTrendChart() {
-            const canvas = document.getElementById('monthlyTrendChart');
-            if (!canvas) return;
+            const incCanvas = document.getElementById('monthlyIncomeChart');
+            const expCanvas = document.getElementById('monthlyExpenseChart');
+            if (!incCanvas || !expCanvas) return;
             const incomes = (userDataCache && userDataCache.monthlyIncomes) || {};
-            const spentByMonth = {};
+            const byMonth = {};
             transactions.forEach(tx => {
                 if (!tx.date) return;
                 const k = tx.date.slice(0, 7);
-                spentByMonth[k] = (spentByMonth[k] || 0) + (Number(tx.amount) || 0);
+                const b = byMonth[k] = byMonth[k] || { needs: 0, wants: 0, savings: 0 };
+                if (b[tx.type] !== undefined) b[tx.type] += Number(tx.amount) || 0;
             });
-            const months = [...new Set([...Object.keys(incomes), ...Object.keys(spentByMonth)])]
+            const months = [...new Set([...Object.keys(incomes), ...Object.keys(byMonth)])]
                 .filter(k => /^\d{4}-\d{2}$/.test(k)).sort().slice(-12);
             const labels = months.map(k => {
                 const [y, m] = k.split('-').map(Number);
                 return new Date(y, m - 1, 1).toLocaleString('default', { month: 'short', year: '2-digit' });
             });
             const inc = months.map(k => Number(incomes[k]) || 0);
-            const exp = months.map(k => spentByMonth[k] || 0);
-            const net = months.map((_, i) => inc[i] - exp[i]);
+            const needs = months.map(k => (byMonth[k] || {}).needs || 0);
+            const wants = months.map(k => (byMonth[k] || {}).wants || 0);
+            const savings = months.map(k => (byMonth[k] || {}).savings || 0);
             const fmt = getFormatter();
 
-            const sumEl = document.getElementById('trendSummary');
-            if (sumEl) {
-                const ti = inc.reduce((a, b) => a + b, 0), te = exp.reduce((a, b) => a + b, 0);
-                sumEl.textContent = months.length ? `${months.length} mo · Income ${fmt.format(ti)} · Expenses ${fmt.format(te)} · Net ${fmt.format(ti - te)}` : 'No data yet';
-            }
+            const ti = inc.reduce((a, b) => a + b, 0);
+            const te = months.reduce((s, _, i) => s + needs[i] + wants[i] + savings[i], 0);
+            const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+            setTxt('incomeTrendSummary', months.length ? `Total ${fmt.format(ti)} · Avg ${fmt.format(ti / months.length)}/mo` : 'No data yet');
+            setTxt('expenseTrendSummary', months.length ? `Total ${fmt.format(te)} · Avg ${fmt.format(te / months.length)}/mo` : 'No data yet');
+
+            const axes = {
+                x: { stacked: true, grid: { display: false }, ticks: { color: '#98a2b3' } },
+                y: { stacked: true, beginAtZero: true, grid: { color: 'rgba(255,255,255,0.07)' }, ticks: { color: '#98a2b3' } }
+            };
+            const tip = { callbacks: { label: c => `${c.dataset.label}: ${getFormatter().format(c.parsed.y)}` } };
 
             if (!trendChart) {
-                trendChart = new Chart(canvas.getContext('2d'), {
+                trendChart = new Chart(incCanvas.getContext('2d'), {
                     type: 'bar',
-                    data: {
-                        labels,
-                        datasets: [
-                            { label: 'Income', data: inc, backgroundColor: 'rgba(52, 211, 153, 0.75)', borderColor: '#34d399', borderWidth: 1, borderRadius: 6 },
-                            { label: 'Expenses', data: exp, backgroundColor: 'rgba(255, 107, 107, 0.75)', borderColor: '#ff6b6b', borderWidth: 1, borderRadius: 6 },
-                            { label: 'Net', data: net, type: 'line', borderColor: '#5aa2ff', backgroundColor: '#5aa2ff', borderWidth: 2, tension: 0.35, pointRadius: 3 }
-                        ]
-                    },
+                    data: { labels, datasets: [{ label: 'Income', data: inc, backgroundColor: 'rgba(52, 211, 153, 0.75)', borderColor: '#34d399', borderWidth: 1, borderRadius: 6 }] },
                     options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        interaction: { mode: 'index', intersect: false },
-                        scales: {
-                            x: { grid: { display: false }, ticks: { color: '#98a2b3' } },
-                            y: { grid: { color: 'rgba(255,255,255,0.07)' }, ticks: { color: '#98a2b3' } }
-                        },
-                        plugins: {
-                            legend: { labels: { color: '#e8ecf2', usePointStyle: true } },
-                            tooltip: { callbacks: { label: c => `${c.dataset.label}: ${trendFmt().format(c.parsed.y)}` } }
-                        }
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { x: { ...axes.x, stacked: false }, y: { ...axes.y, stacked: false } },
+                        plugins: { legend: { display: false }, tooltip: tip }
                     }
                 });
             } else {
                 trendChart.data.labels = labels;
                 trendChart.data.datasets[0].data = inc;
-                trendChart.data.datasets[1].data = exp;
-                trendChart.data.datasets[2].data = net;
                 trendChart.update();
             }
+
+            if (!expenseTrendChart) {
+                expenseTrendChart = new Chart(expCanvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Needs', data: needs, backgroundColor: 'rgba(90, 162, 255, 0.8)', borderRadius: 4 },
+                            { label: 'Wants', data: wants, backgroundColor: 'rgba(255, 107, 107, 0.8)', borderRadius: 4 },
+                            { label: 'Savings', data: savings, backgroundColor: 'rgba(167, 112, 255, 0.8)', borderRadius: 4 }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        scales: axes,
+                        plugins: { legend: { labels: { color: '#e8ecf2', usePointStyle: true } }, tooltip: tip }
+                    }
+                });
+            } else {
+                expenseTrendChart.data.labels = labels;
+                expenseTrendChart.data.datasets[0].data = needs;
+                expenseTrendChart.data.datasets[1].data = wants;
+                expenseTrendChart.data.datasets[2].data = savings;
+                expenseTrendChart.update();
+            }
         }
-        function trendFmt() { return getFormatter(); }
 
         function updateDashboard() {
             const fmt = getFormatter();
