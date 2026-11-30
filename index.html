@@ -5847,6 +5847,30 @@
             });
         }
 
+        // Size each table's scroll area to show exactly 10 rows; the rest scroll inside the table
+        const VISIBLE_ROWS = 10;
+        function fitTables() {
+            document.querySelectorAll('.table-container').forEach(box => {
+                if (!box.offsetParent) return; // hidden tab: measure later
+                const rows = box.querySelectorAll('tbody tr');
+                const head = box.querySelector('thead');
+                if (rows.length <= VISIBLE_ROWS || !rows[0].offsetHeight) {
+                    box.style.maxHeight = '';
+                    return;
+                }
+                let h = head ? head.offsetHeight : 0;
+                for (let i = 0; i < VISIBLE_ROWS; i++) h += rows[i].offsetHeight;
+                box.style.maxHeight = (h + 2) + 'px';
+            });
+        }
+        window.fitTables = fitTables;
+        window.addEventListener('resize', fitTables);
+        new MutationObserver(() => requestAnimationFrame(fitTables))
+            .observe(document.querySelector('main.dashboard') || document.body, { childList: true, subtree: true });
+        document.addEventListener('click', (e) => {
+            if (e.target.closest && e.target.closest('.UnderlineNav-item, .subnav-item')) setTimeout(fitTables, 50);
+        });
+
         window.openEditModal = function (id) {
             const tx = transactions.find(t => t.id === id);
             if (!tx) return;
