@@ -2611,7 +2611,10 @@
             background: rgba(255, 255, 255, 0.025);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
-            overflow: hidden;
+            /* Show every record: the earlier theme's overflow:hidden clipped rows past the height cap */
+            overflow-x: auto;
+            overflow-y: visible;
+            max-height: none;
         }
         table, th, td { background: transparent; }
         th { color: var(--color-fg-muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
@@ -3666,8 +3669,27 @@
                         <select id="editRecordType" required>
                             <option value="needs">Needs (50%)</option>
                             <option value="wants">Wants (30%)</option>
+                            <option value="outing">&nbsp;&nbsp;↳ 🎉 Outing (sub-category of Wants)</option>
                             <option value="savings">Savings (20%)</option>
                         </select>
+                    </div>
+
+                    <div id="editOutingFields" style="display: none; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-group">
+                            <label for="editOutingName">Outing / Event</label>
+                            <input type="text" id="editOutingName" list="outingNameOptions" placeholder="e.g. Beach day">
+                        </div>
+                        <div class="form-group">
+                            <label for="editOutingType">Expense Type</label>
+                            <select id="editOutingType">
+                                <option>Food &amp; Drinks</option>
+                                <option>Transport</option>
+                                <option>Tickets / Entry</option>
+                                <option>Activities</option>
+                                <option>Shopping</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -5817,9 +5839,13 @@
 
             document.getElementById('editRecordId').value = tx.id;
             document.getElementById('editRecordDate').value = tx.date || getTodayString();
-            document.getElementById('editRecordType').value = tx.type || 'needs';
+            const bucket = tx.outing ? 'outing' : (tx.type || 'needs');
+            document.getElementById('editRecordType').value = bucket;
+            document.getElementById('editOutingName').value = tx.outingName || '';
+            document.getElementById('editOutingType').value = tx.outingType || 'Food & Drinks';
+            document.getElementById('editOutingFields').style.display = tx.outing ? 'grid' : 'none';
 
-            updateEditCategoryOptions(tx.type || 'needs');
+            updateEditCategoryOptions(bucket);
             document.getElementById('editRecordCat').value = tx.category || '';
             document.getElementById('editRecordAmt').value = tx.amount;
             document.getElementById('editRecordNote').value = tx.note || '';
@@ -5849,7 +5875,11 @@
         const editTypeSelect = document.getElementById('editRecordType');
         if (editTypeSelect) {
             editTypeSelect.addEventListener('change', (e) => {
-                updateEditCategoryOptions(e.target.value);
+                const isOuting = e.target.value === 'outing';
+                updateEditCategoryOptions(isOuting ? 'wants' : e.target.value);
+                document.getElementById('editOutingFields').style.display = isOuting ? 'grid' : 'none';
+                const catEl = document.getElementById('editRecordCat');
+                if (isOuting && !catEl.value.trim()) catEl.value = 'Outings';
             });
         }
 
@@ -5859,8 +5889,15 @@
                 e.preventDefault();
                 const id = document.getElementById('editRecordId').value;
                 const date = document.getElementById('editRecordDate').value;
-                const type = document.getElementById('editRecordType').value;
+                const bucket = document.getElementById('editRecordType').value;
+                const isOuting = bucket === 'outing';
+                const type = isOuting ? 'wants' : bucket;
+                const outingName = document.getElementById('editOutingName').value.trim();
                 const category = document.getElementById('editRecordCat').value.trim();
+                if (isOuting && !outingName) {
+                    alert("Please enter an outing name.");
+                    return;
+                }
                 const amount = parseFloat(document.getElementById('editRecordAmt').value);
                 const note = document.getElementById('editRecordNote').value.trim();
 
@@ -5878,7 +5915,11 @@
                 try {
                     const recurring = document.getElementById('editRecordRecurring').checked;
                     const existing = transactions.find(t => t.id === id) || {};
-                    const update = { date, type, category, amount, note, recurring };
+                    const update = { date, type, category, amount, note, recurring, outing: isOuting };
+                    if (isOuting) {
+                        update.outingName = outingName;
+                        update.outingType = document.getElementById('editOutingType').value;
+                    }
                     if (recurring && !existing.seriesId) update.seriesId = newSeriesId();
                     await setDoc(doc(db, "users", currentUser.uid, "transactions", id), update, { merge: true });
 
@@ -6222,12 +6263,13 @@
                 [
                     { val: 'needs', label: 'Needs (50%)' },
                     { val: 'wants', label: 'Wants (30%)' },
+                    { val: 'outing', label: '   ↳ 🎉 Outing (under Wants)' },
                     { val: 'savings', label: 'Savings (20%)' }
                 ].forEach(opt => {
                     const o = document.createElement('option');
                     o.value = opt.val;
                     o.textContent = opt.label;
-                    if (opt.val === item.type) o.selected = true;
+                    if (opt.val === (item.outing ? 'outing' : item.type)) o.selected = true;
                     typeSelect.appendChild(o);
                 });
 
@@ -6246,9 +6288,17 @@
                 populateCats(item.type, item.category);
 
                 typeSelect.addEventListener('change', (e) => {
-                    item.type = e.target.value;
-                    item.category = (categoryOptions[item.type] || [])[0] || 'Miscellaneous';
-                    populateCats(item.type, item.category);
+                    item.outing = e.target.value === 'outing';
+                    item.type = item.outing ? 'wants' : e.target.value;
+                    item.category = item.outing ? 'Outings' : ((categoryOptions[item.type] || [])[0] || 'Miscellaneous');
+                    if (item.outing) {
+                        catSelect.innerHTML = '';
+                        const o = document.createElement('option');
+                        o.value = o.textContent = 'Outings';
+                        catSelect.appendChild(o);
+                    } else {
+                        populateCats(item.type, item.category);
+                    }
                     updateImportStats();
                 });
 
@@ -6409,6 +6459,7 @@
                         amount: item.amount,
                         note: item.note,
                         paypalTxId: item.paypalTxId || '',
+                        ...(item.outing ? { outing: true, outingName: item.outingName || 'Imported outing', outingType: 'Other' } : {}),
                         createdAt: Date.now()
                     });
                 });
