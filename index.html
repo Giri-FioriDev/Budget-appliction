@@ -2611,11 +2611,25 @@
             background: rgba(255, 255, 255, 0.025);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
-            /* Show every record: the earlier theme's overflow:hidden clipped rows past the height cap */
+            /* Scrollable region: every record is reachable by scrolling (~10 rows visible at a time) */
+            flex: 0 0 auto;
             overflow-x: auto;
-            overflow-y: visible;
-            max-height: none;
+            overflow-y: scroll;
+            max-height: 560px;
+            overscroll-behavior: contain;
         }
+        .table-container thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: rgba(18, 22, 32, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .table-container::-webkit-scrollbar { width: 10px; }
+        .table-container::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 8px; }
+        .table-container::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+        @media (max-width: 640px) { .table-container { max-height: 480px; } }
         table, th, td { background: transparent; }
         th { color: var(--color-fg-muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
         td { border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
