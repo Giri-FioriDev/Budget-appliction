@@ -2500,6 +2500,7 @@
                         </svg>
                         Upload Report
                     </button>
+                    <button type="button" id="headerCopyBtn" onclick="openCopyModal()" style="height: 34px; border: 1px solid var(--color-border-muted);" title="Copy transactions from another month">📋 Copy from month</button>
                     <input type="file" id="paypalFileInput" accept=".csv,text/csv" style="display: none;">
                     <button id="logoutBtn"
                         style="background: transparent; border: 1px solid var(--color-border-muted);">Sign Out</button>
@@ -2800,6 +2801,7 @@
                             <div class="form-group form-group-note">
                                 <label for="needsNote">Note (Optional)</label>
                                 <input type="text" id="needsNote" placeholder="e.g. Weekly shop">
+                                <label class="recurring-check"><input type="checkbox" id="needsRecurring"> 🔁 Repeat every month</label>
                             </div>
                             <button type="submit" class="btn-primary btn-submit">Add Expense</button>
                         </form>
@@ -2896,6 +2898,7 @@
                             <div class="form-group form-group-note">
                                 <label for="wantsNote">Note (Optional)</label>
                                 <input type="text" id="wantsNote" placeholder="e.g. Dinner">
+                                <label class="recurring-check"><input type="checkbox" id="wantsRecurring"> 🔁 Repeat every month</label>
                             </div>
                             <button type="submit" class="btn-primary btn-submit">Add Expense</button>
                         </form>
@@ -2992,6 +2995,7 @@
                             <div class="form-group form-group-note">
                                 <label for="savingsNote">Note (Optional)</label>
                                 <input type="text" id="savingsNote" placeholder="e.g. Monthly transfer">
+                                <label class="recurring-check"><input type="checkbox" id="savingsRecurring"> 🔁 Repeat every month</label>
                             </div>
                             <button type="submit" class="btn-primary btn-submit">Add Savings</button>
                         </form>
@@ -3393,6 +3397,7 @@
                         <label for="editRecordNote">Note (Optional)</label>
                         <input type="text" id="editRecordNote" placeholder="Additional details or description">
                     </div>
+                    <label class="recurring-check"><input type="checkbox" id="editRecordRecurring"> 🔁 Repeat every month</label>
                 </div>
 
                 <div class="modal-footer">
@@ -3400,6 +3405,44 @@
                     <button type="submit" class="btn-primary" id="saveEditRecordBtn">Save Changes</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Copy Transactions Modal -->
+    <style>
+        .recurring-check { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--color-fg-muted); cursor: pointer; }
+        .recurring-check input { width: auto; margin: 0; }
+        #copyTxList { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+        #copyTxList label { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 8px; border: 1px solid var(--color-border-muted); border-radius: 6px; cursor: pointer; }
+        #copyTxList label input { width: auto; margin: 0; }
+        #copyTxList .copy-amt { margin-left: auto; white-space: nowrap; }
+        #copyTxList .copy-dupe { opacity: .55; }
+    </style>
+    <div id="copyModal" class="modal-overlay" style="display: none;">
+        <div class="modal-container" style="max-width: 560px;">
+            <div class="modal-header">
+                <div>
+                    <h2>Copy Transactions</h2>
+                    <p class="modal-subtitle" id="copyModalSubtitle">Copy entries from another month into the active month.</p>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="closeCopyModal()">✕</button>
+            </div>
+            <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px;">
+                <div class="form-group">
+                    <label for="copySourceMonth">Copy from</label>
+                    <input type="month" id="copySourceMonth" onchange="renderCopyList()">
+                </div>
+                <div style="display:flex; gap:12px; font-size:12px;">
+                    <a href="#" onclick="toggleCopyAll(true); return false;">Select all</a>
+                    <a href="#" onclick="toggleCopyAll(false); return false;">Select none</a>
+                    <a href="#" onclick="selectRecurringOnly(); return false;">Only 🔁 repeating</a>
+                </div>
+                <div id="copyTxList"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeCopyModal()">Cancel</button>
+                <button type="button" class="btn-primary" id="copyConfirmBtn" onclick="confirmCopy()">Copy selected</button>
+            </div>
         </div>
     </div>
 
@@ -4044,6 +4087,7 @@
                 }
 
                 updateDashboard();
+                applyRecurringForCurrentMonth();
             }, (err) => {
                 console.error("Firestore transactions snapshot error:", err);
                 if (err.code === 'permission-denied') {
@@ -4062,6 +4106,7 @@
 
             const selectedDate = (dateEl && dateEl.value) ? dateEl.value : getTodayString();
 
+            const recEl = document.getElementById(`${type}Recurring`);
             const newTx = {
                 date: selectedDate,
                 type: type,
@@ -4070,6 +4115,11 @@
                 note: noteEl.value.trim(),
                 createdAt: new Date().getTime()
             };
+            if (recEl && recEl.checked) {
+                newTx.recurring = true;
+                newTx.seriesId = newSeriesId();
+            }
+            if (recEl) recEl.checked = false;
 
             catEl.value = '';
             amtEl.value = '';
@@ -4088,6 +4138,147 @@
             }
 
             await addDoc(collection(db, "users", currentUser.uid, "transactions"), newTx);
+        };
+
+        // ---------- Recurring + copy-from-month ----------
+        function newSeriesId() {
+            return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        }
+
+        function shiftDateToMonth(dateStr, monthKey) {
+            const day = parseInt((dateStr || '').slice(8, 10), 10) || 1;
+            const [y, m] = monthKey.split('-').map(Number);
+            const lastDay = new Date(y, m, 0).getDate();
+            return `${monthKey}-${String(Math.min(day, lastDay)).padStart(2, '0')}`;
+        }
+
+        function isDuplicateIn(monthKey, tx) {
+            return transactions.some(t => t.date && t.date.startsWith(monthKey) &&
+                ((tx.seriesId && t.seriesId === tx.seriesId) ||
+                 (t.type === tx.type && t.category === tx.category && t.amount === tx.amount)));
+        }
+
+        function buildCopy(tx, monthKey, offset) {
+            const copy = {
+                date: shiftDateToMonth(tx.date, monthKey),
+                type: tx.type,
+                category: tx.category,
+                amount: tx.amount,
+                note: tx.note || '',
+                createdAt: Date.now() + offset
+            };
+            if (tx.recurring) {
+                copy.recurring = true;
+                copy.seriesId = tx.seriesId || tx.id;
+            }
+            return copy;
+        }
+
+        async function writeCopies(items) {
+            for (let i = 0; i < items.length; i += 400) {
+                const batch = writeBatch(db);
+                items.slice(i, i + 400).forEach(item => {
+                    batch.set(doc(collection(db, "users", currentUser.uid, "transactions")), item);
+                });
+                await batch.commit();
+            }
+        }
+
+        let autoRecurringBusy = false;
+        async function applyRecurringForCurrentMonth() {
+            const month = getCurrentMonthKey();
+            if (autoRecurringBusy || !currentUser || !userDataCache) return;
+            if ((userDataCache.recurringApplied || {})[month]) return;
+            autoRecurringBusy = true;
+            try {
+                // Latest earlier month that has repeating entries
+                const prior = [...new Set(transactions.filter(t => t.recurring && t.date && t.date.slice(0, 7) < month)
+                    .map(t => t.date.slice(0, 7)))].sort();
+                if (prior.length) {
+                    const src = prior[prior.length - 1];
+                    const items = transactions
+                        .filter(t => t.recurring && t.date && t.date.startsWith(src))
+                        .map(t => ({ ...t, seriesId: t.seriesId || t.id }))
+                        .filter(t => !isDuplicateIn(month, t))
+                        .map((t, i) => buildCopy(t, month, i));
+                    if (items.length) await writeCopies(items);
+                }
+                userDataCache.recurringApplied = { ...(userDataCache.recurringApplied || {}), [month]: true };
+                await setDoc(doc(db, "users", currentUser.uid), { recurringApplied: { [month]: true } }, { merge: true });
+            } catch (err) {
+                console.error("Recurring auto-apply failed:", err);
+            } finally {
+                autoRecurringBusy = false;
+            }
+        }
+
+        let copySourceTxs = [];
+        window.openCopyModal = function () {
+            const [y, m] = selectedMonthKey.split('-').map(Number);
+            const prev = new Date(y, m - 2, 1);
+            document.getElementById('copySourceMonth').value = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
+            document.getElementById('copyModalSubtitle').textContent = `Copy entries into ${selectedMonthKey}. Dates keep the same day of month.`;
+            renderCopyList();
+            document.getElementById('copyModal').style.display = 'flex';
+        };
+        window.closeCopyModal = function () {
+            document.getElementById('copyModal').style.display = 'none';
+        };
+        window.renderCopyList = function () {
+            const src = document.getElementById('copySourceMonth').value;
+            const list = document.getElementById('copyTxList');
+            const fmt = getFormatter();
+            copySourceTxs = transactions.filter(t => src && t.date && t.date.startsWith(src))
+                .sort((a, b) => a.date.localeCompare(b.date));
+            if (src === selectedMonthKey) {
+                list.innerHTML = '<div class="empty-state">Pick a month other than the active one.</div>';
+                copySourceTxs = [];
+                return;
+            }
+            if (!copySourceTxs.length) {
+                list.innerHTML = `<div class="empty-state">No transactions in ${src || 'that month'}.</div>`;
+                return;
+            }
+            list.innerHTML = '';
+            copySourceTxs.forEach((t, i) => {
+                const dupe = isDuplicateIn(selectedMonthKey, { ...t, seriesId: t.recurring ? (t.seriesId || t.id) : undefined });
+                const label = document.createElement('label');
+                if (dupe) label.className = 'copy-dupe';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.dataset.idx = i;
+                cb.checked = !dupe;
+                const text = document.createElement('span');
+                text.textContent = `${t.recurring ? '🔁 ' : ''}${t.category} · ${t.type}${dupe ? ' (already in this month)' : ''}`;
+                const amt = document.createElement('span');
+                amt.className = 'copy-amt';
+                amt.textContent = fmt.format(t.amount);
+                label.append(cb, text, amt);
+                list.appendChild(label);
+            });
+        };
+        window.toggleCopyAll = function (on) {
+            document.querySelectorAll('#copyTxList input[type=checkbox]').forEach(cb => cb.checked = on);
+        };
+        window.selectRecurringOnly = function () {
+            document.querySelectorAll('#copyTxList input[type=checkbox]').forEach(cb => {
+                cb.checked = !!copySourceTxs[cb.dataset.idx].recurring;
+            });
+        };
+        window.confirmCopy = async function () {
+            const picked = [...document.querySelectorAll('#copyTxList input[type=checkbox]:checked')]
+                .map(cb => copySourceTxs[cb.dataset.idx]);
+            if (!picked.length) { alert('Select at least one transaction.'); return; }
+            const btn = document.getElementById('copyConfirmBtn');
+            btn.disabled = true;
+            try {
+                await writeCopies(picked.map((t, i) => buildCopy({ ...t, seriesId: t.recurring ? (t.seriesId || t.id) : undefined }, selectedMonthKey, i)));
+                closeCopyModal();
+            } catch (err) {
+                alert('Copy failed: ' + err.message);
+            } finally {
+                btn.disabled = false;
+            }
         };
 
         window.deleteEntry = async function (id) {
@@ -4983,7 +5174,8 @@
             }
 
             typeTxs.forEach(tx => {
-                const noteHtml = tx.note ? `<span class="note-text">${tx.note}</span>` : '';
+                const noteHtml = (tx.note ? `<span class="note-text">${tx.note}</span>` : '') +
+                    (tx.recurring ? `<span class="note-text" title="Repeats every month">🔁 monthly</span>` : '');
                 tbody.innerHTML += `
                     <tr>
                         <td style="white-space: nowrap;">${formatDisplayDate(tx.date)}</td>
@@ -5010,6 +5202,7 @@
             document.getElementById('editRecordCat').value = tx.category || '';
             document.getElementById('editRecordAmt').value = tx.amount;
             document.getElementById('editRecordNote').value = tx.note || '';
+            document.getElementById('editRecordRecurring').checked = !!tx.recurring;
 
             const modal = document.getElementById('editRecordModal');
             if (modal) modal.style.display = 'flex';
@@ -5062,13 +5255,11 @@
                 }
 
                 try {
-                    await setDoc(doc(db, "users", currentUser.uid, "transactions", id), {
-                        date,
-                        type,
-                        category,
-                        amount,
-                        note
-                    }, { merge: true });
+                    const recurring = document.getElementById('editRecordRecurring').checked;
+                    const existing = transactions.find(t => t.id === id) || {};
+                    const update = { date, type, category, amount, note, recurring };
+                    if (recurring && !existing.seriesId) update.seriesId = newSeriesId();
+                    await setDoc(doc(db, "users", currentUser.uid, "transactions", id), update, { merge: true });
 
                     const newMonth = date.slice(0, 7);
                     if (newMonth && newMonth !== selectedMonthKey) {
