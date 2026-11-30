@@ -15,6 +15,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Budget">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Load gitignored Firebase configuration if available -->
     <script src="firebase-config.js"></script>
@@ -2700,6 +2703,254 @@
             .UnderlineNav { border-radius: 16px; }
         }
     </style>
+    <style id="theme-banknote">
+        /* ===== Banknote ledger theme: euro-note inks on matte black paper (supersedes theme-oled-glass) ===== */
+        :root {
+            --paper: #050506;
+            --ink: #f1ede4;
+            --ink-2: #bdb8ac;
+            --ink-3: #8f8b80;
+            --note-50: #f0a23c;   /* Needs  - the €50 note */
+            --note-20: #5b8ef2;   /* Wants  - the €20 note */
+            --note-100: #3cc08a;  /* Savings - the €100 note */
+            --note-10: #ef5b4c;   /* over budget - the €10 note */
+            --panel: rgba(9, 9, 11, 0.60);
+            --hair: rgba(241, 237, 228, 0.13);
+            --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+            --font-stack: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
+
+            --color-fg-default: var(--ink);
+            --color-fg-muted: var(--ink-2);
+            --color-accent-fg: var(--ink);
+            --color-accent-muted: rgba(241, 237, 228, 0.28);
+            --color-success-fg: var(--note-100);
+            --color-danger-fg: var(--note-10);
+            --color-border-default: var(--hair);
+            --color-border-muted: rgba(241, 237, 228, 0.08);
+            --radius-md: 10px;
+            --radius-lg: 18px;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            font-variant-numeric: tabular-nums;
+            background-image:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.66) 100%),
+                url('image_c221eb.png');
+        }
+        body::before { display: none; }
+        :focus-visible { box-shadow: 0 0 0 3px rgba(241, 237, 228, 0.4); }
+
+        /* --- Header --- */
+        header { margin-bottom: 28px; }
+        header h1 {
+            font-family: var(--font-display);
+            font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            -webkit-text-fill-color: var(--ink);
+            color: var(--ink);
+            text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
+        }
+        header p { font-size: 0.95rem; color: var(--ink-2); }
+        .month-label { text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--ink-2); }
+        .month-input { border-radius: 10px; }
+
+        /* --- Tabs: plain text, underline takes the bucket's banknote colour --- */
+        .UnderlineNav {
+            background: transparent;
+            backdrop-filter: none; -webkit-backdrop-filter: none;
+            border: none;
+            border-bottom: 1px solid var(--hair);
+            border-radius: 0;
+            box-shadow: none;
+            padding: 0;
+            gap: 26px;
+            margin-bottom: 28px;
+        }
+        .UnderlineNav-item {
+            --c: var(--ink);
+            height: auto;
+            padding: 12px 2px;
+            background: none;
+            backdrop-filter: none; -webkit-backdrop-filter: none;
+            box-shadow: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            border-radius: 0;
+            margin-bottom: -1px;
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink-2);
+        }
+        .UnderlineNav-item:hover { background: none; color: var(--ink); border-bottom-color: rgba(241, 237, 228, 0.25); }
+        .UnderlineNav-item.active { background: none; box-shadow: none; color: #fff; border-bottom-color: var(--c); }
+        .UnderlineNav-item[data-target="tab-needs"] { --c: var(--note-50); }
+        .UnderlineNav-item[data-target="tab-wants"] { --c: var(--note-20); }
+        .UnderlineNav-item[data-target="tab-savings"] { --c: var(--note-100); }
+
+        .subnav { background: none; border: none; padding: 0; gap: 22px; border-bottom: 1px solid var(--hair); width: 100%; border-radius: 0; }
+        .subnav-item { border-radius: 0; height: auto; padding: 8px 2px; border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 600; background: none; }
+        .subnav-item.active { background: none; box-shadow: none; color: #fff; border-bottom-color: var(--note-20); }
+
+        /* --- Surfaces: flat smoked glass, hairline edge, varied radii --- */
+        .card, .heatmap-card, .settlement-card, .person-breakdown-card, .export-section, .target-box, .heatmap-detail-panel {
+            background: var(--panel);
+            backdrop-filter: blur(22px) saturate(130%);
+            -webkit-backdrop-filter: blur(22px) saturate(130%);
+            border: 1px solid var(--hair);
+            border-radius: 18px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+        }
+        .donut-card, .split-box, .heatmap-detail-metric-card, .stat-pill {
+            background: rgba(241, 237, 228, 0.04);
+            border: 1px solid var(--color-border-muted);
+            border-radius: 12px;
+            box-shadow: none;
+        }
+        .card-header h2 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        /* --- Hero: the one bold moment --- */
+        .balance-hero-card {
+            background: var(--panel);
+            border: 1px solid var(--hair);
+            border-radius: 28px;
+            padding: clamp(22px, 3.6vw, 42px);
+            gap: 26px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        /* guilloche rosette, like the security print on a note */
+        .balance-hero-card::before {
+            content: '';
+            position: absolute;
+            top: auto; left: auto; right: -140px; bottom: -230px;
+            width: 540px; height: 540px;
+            border-radius: 50%;
+            background: repeating-radial-gradient(circle at 50% 50%, transparent 0 7px, rgba(241, 237, 228, 0.07) 7px 8px);
+            -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 68%);
+            mask-image: radial-gradient(circle, #000 25%, transparent 68%);
+            pointer-events: none;
+        }
+        .balance-hero-card.danger::before {
+            background: repeating-radial-gradient(circle at 50% 50%, transparent 0 7px, rgba(239, 91, 76, 0.14) 7px 8px);
+        }
+        .balance-hero-card > * { position: relative; z-index: 1; }
+        .balance-hero-label { text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 500; color: var(--ink-2); }
+        .hero-tag-badge { text-transform: none; letter-spacing: 0; font-size: 0.78rem; border-radius: 6px; background: transparent; border: 1px solid var(--hair); color: var(--ink); }
+        .balance-hero-amount {
+            font-family: var(--font-display);
+            font-size: clamp(3.4rem, 9.5vw, 6.6rem);
+            font-weight: 800;
+            font-stretch: 78%;
+            font-variation-settings: "wdth" 78;
+            letter-spacing: -0.03em;
+            line-height: 0.95;
+            color: var(--ink);
+            margin: 6px 0 10px;
+        }
+        .month-balance-card-pill { background: transparent; border: none; border-left: 1px solid var(--hair); border-radius: 0; padding: 2px 0 2px 22px; box-shadow: none; }
+        .month-balance-pill-amount { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; color: var(--ink); }
+        .hero-chip-pill { background: transparent !important; border: 1px solid var(--hair); color: var(--ink-2) !important; border-radius: 6px !important; }
+
+        /* denomination ribbon */
+        .denom-ribbon { display: flex; gap: 6px; }
+        .denom {
+            flex: var(--w) 1 0;
+            min-width: 0;
+            position: relative;
+            overflow: hidden;
+            padding: 12px 14px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--hair);
+            background: rgba(241, 237, 228, 0.04);
+        }
+        .denom > * { position: relative; z-index: 1; }
+        .denom-fill {
+            position: absolute !important;
+            inset: 0 auto 0 0;
+            width: var(--p, 0%);
+            background: var(--c);
+            opacity: 0.28;
+            z-index: 0 !important;
+            transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+        .denom::after {
+            content: '';
+            position: absolute;
+            left: 0; bottom: 0;
+            height: 4px;
+            width: var(--p, 0%);
+            background: var(--c);
+            transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+        .denom.over { --c: var(--note-10); }
+        .denom b { display: block; font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--ink); }
+        .denom .denom-text { display: block; font-size: 0.82rem; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        @media (max-width: 640px) { .denom-ribbon { flex-direction: column; } .denom { flex: none; } }
+
+        .balance-hero-breakdown { border-top: 1px solid var(--hair); padding-top: 18px; gap: 18px 28px; }
+        .breakdown-label { font-size: 0.82rem; color: var(--ink-2); }
+        .breakdown-value { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; }
+        .summary-stats .amount { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em; }
+        .summary-stats .target { color: var(--ink-2); }
+
+        /* bucket progress bars carry the banknote colour of their bucket */
+        .progress-bar-container { height: 8px; border-radius: 4px; background: rgba(241, 237, 228, 0.1); }
+        #needsProgressBar:not(.danger) { background: var(--note-50); }
+        #wantsProgressBar:not(.danger) { background: var(--note-20); }
+        #savingsProgressBar:not(.danger) { background: var(--note-100); }
+        .progress-bar-fill.danger { background: var(--note-10); }
+
+        /* --- Controls --- */
+        button {
+            background: rgba(241, 237, 228, 0.07);
+            border: 1px solid var(--hair);
+            border-radius: 10px;
+            backdrop-filter: none; -webkit-backdrop-filter: none;
+            box-shadow: none;
+        }
+        button:hover { background: rgba(241, 237, 228, 0.14); border-color: rgba(241, 237, 228, 0.3); }
+        .btn-primary { background: var(--ink); color: #0a0a0b; border-color: var(--ink); box-shadow: none; font-weight: 600; }
+        .btn-primary:hover { background: #fff; border-color: #fff; box-shadow: none; }
+        input, select { background: rgba(241, 237, 228, 0.05); border: 1px solid var(--hair); border-radius: 10px; box-shadow: none; }
+        input:focus, select:focus { border-color: var(--ink); background: rgba(241, 237, 228, 0.08); box-shadow: 0 0 0 3px rgba(241, 237, 228, 0.18); }
+        label { color: var(--ink); }
+
+        /* --- Ledger tables: rules, not boxes --- */
+        .table-container { background: transparent; border: none; border-radius: 0; }
+        .table-container thead th { background: rgba(10, 10, 12, 0.94); }
+        th { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-3); border-bottom: 1px solid var(--hair); }
+        td { border-bottom: 1px solid rgba(241, 237, 228, 0.06); }
+        td.amount-col { font-variant-numeric: tabular-nums; }
+
+        /* --- Modals / toasts --- */
+        .modal-container, .calc-modal-container {
+            background: rgba(13, 13, 16, 0.93);
+            border: 1px solid var(--hair);
+            border-radius: 22px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
+        }
+        .modal-header h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
+        .modal-footer { background: transparent; }
+        .toast { background: rgba(13, 13, 16, 0.94); border: 1px solid var(--hair); border-left-width: 4px; border-radius: 12px; }
+        .toast.success { border-left-color: var(--note-100); }
+        .toast.error { border-left-color: var(--note-10); }
+        .toast button { color: var(--ink); }
+        .outing-group { border-radius: 14px; }
+        a { color: var(--ink); text-decoration-color: rgba(241, 237, 228, 0.4); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
 </head>
 
 <body>
@@ -2729,7 +2980,7 @@
             <header>
                 <div>
                     <h1>Budget Overview</h1>
-                    <p>Track your 50/30/20 financial framework effortlessly.</p>
+                    <p>Your 50/30/20 plan, month by month.</p>
                 </div>
                 <div class="header-actions">
                     <div class="month-picker-container">
@@ -2772,7 +3023,7 @@
                         <div class="balance-hero-header">
                             <div class="hero-primary-block">
                                 <div class="balance-hero-label" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                    <span>Month Balance</span>
+                                    <span>Left to spend</span>
                                     <span class="hero-tag-badge" id="heroActiveMonthLabel">Oct 2026</span>
                                 </div>
                                 <div class="balance-hero-amount" id="availableBalanceDisplay">€0.00</div>
@@ -2798,6 +3049,22 @@
                                     <div class="month-balance-pill-amount" id="totalAvailableBalanceDisplay">••••••</div>
                                     <div class="total-balance-pill-subtext" id="totalMonthsCountText">Across all recorded months</div>
                                 </div>
+                            </div>
+                        </div>
+
+                        <!-- 50/30/20 denomination ribbon: each segment fills as that bucket is spent -->
+                        <div class="denom-ribbon" role="group" aria-label="Spending against the 50/30/20 plan">
+                            <div class="denom" id="denomNeeds" style="--w:50; --c:var(--note-50);">
+                                <span class="denom-fill"></span>
+                                <b>Needs 50%</b><span class="denom-text" id="denomNeedsText">€0.00 of €0.00</span>
+                            </div>
+                            <div class="denom" id="denomWants" style="--w:30; --c:var(--note-20);">
+                                <span class="denom-fill"></span>
+                                <b>Wants 30%</b><span class="denom-text" id="denomWantsText">€0.00 of €0.00</span>
+                            </div>
+                            <div class="denom" id="denomSavings" style="--w:20; --c:var(--note-100);">
+                                <span class="denom-fill"></span>
+                                <b>Savings 20%</b><span class="denom-text" id="denomSavingsText">€0.00 of €0.00</span>
                             </div>
                         </div>
 
@@ -4802,7 +5069,7 @@
 
         function initCharts() {
             Chart.defaults.color = '#c9d1d9';
-            Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif';
+            Chart.defaults.font.family = '"Public Sans", "Segoe UI", system-ui, sans-serif';
             Chart.defaults.font.size = 13;
 
             const ctxOverview = document.getElementById('overviewChart').getContext('2d');
@@ -4812,9 +5079,9 @@
                     labels: ['NEEDS', 'SAVINGS', 'WANTS', 'REMAINING'],
                     datasets: [{
                         data: [0, 0, 0, 100],
-                        backgroundColor: ['#8b949e', '#e36209', '#2f81f7', 'rgba(255, 255, 255, 0.12)'],
+                        backgroundColor: ['#f0a23c', '#3cc08a', '#5b8ef2', 'rgba(241, 237, 228, 0.12)'],
                         borderWidth: 2,
-                        borderColor: '#161b22'
+                        borderColor: '#08080a'
                     }]
                 },
                 options: {
@@ -5068,7 +5335,7 @@
             if (!trendChart) {
                 trendChart = new Chart(incCanvas.getContext('2d'), {
                     type: 'bar',
-                    data: { labels, datasets: [{ label: 'Income', data: inc, backgroundColor: 'rgba(52, 211, 153, 0.75)', borderColor: '#34d399', borderWidth: 1, borderRadius: 6 }] },
+                    data: { labels, datasets: [{ label: 'Income', data: inc, backgroundColor: 'rgba(241, 237, 228, 0.85)', borderRadius: 3 }] },
                     options: {
                         responsive: true, maintainAspectRatio: false,
                         scales: { x: { ...axes.x, stacked: false }, y: { ...axes.y, stacked: false } },
@@ -5087,9 +5354,9 @@
                     data: {
                         labels,
                         datasets: [
-                            { label: 'Needs', data: needs, backgroundColor: 'rgba(90, 162, 255, 0.8)', borderRadius: 4 },
-                            { label: 'Wants', data: wants, backgroundColor: 'rgba(255, 107, 107, 0.8)', borderRadius: 4 },
-                            { label: 'Savings', data: savings, backgroundColor: 'rgba(167, 112, 255, 0.8)', borderRadius: 4 }
+                            { label: 'Needs', data: needs, backgroundColor: '#f0a23c', borderRadius: 3 },
+                            { label: 'Wants', data: wants, backgroundColor: '#5b8ef2', borderRadius: 3 },
+                            { label: 'Savings', data: savings, backgroundColor: '#3cc08a', borderRadius: 3 }
                         ]
                     },
                     options: {
@@ -5133,6 +5400,17 @@
             const availableBalance = netIncome - totalSpent;
             const formattedBalance = fmt.format(availableBalance);
             const remainingForChart = Math.max(0, availableBalance);
+
+            // Denomination ribbon in the hero
+            [['Needs', 'needs'], ['Wants', 'wants'], ['Savings', 'savings']].forEach(([label, key]) => {
+                const seg = document.getElementById('denom' + label);
+                if (!seg) return;
+                const pct = targets[key] > 0 ? Math.min(100, (spent[key] / targets[key]) * 100) : (spent[key] > 0 ? 100 : 0);
+                seg.style.setProperty('--p', pct + '%');
+                seg.classList.toggle('over', spent[key] > targets[key] + 0.005);
+                document.getElementById('denom' + label + 'Text').textContent =
+                    `${fmt.format(spent[key])} of ${fmt.format(targets[key])}`;
+            });
 
             // Calculate Total Balance Available (All Months Summed Up)
             const monthlyIncomes = (userDataCache && userDataCache.monthlyIncomes) ? userDataCache.monthlyIncomes : {};
