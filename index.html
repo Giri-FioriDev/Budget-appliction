@@ -2478,7 +2478,7 @@
             --radius-md: 10px;
             --radius-lg: 20px;
 
-            --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+            --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
             --glass-bg-strong: linear-gradient(145deg, rgba(34, 38, 48, 0.82) 0%, rgba(14, 16, 22, 0.88) 100%);
             --glass-blur: blur(24px) saturate(160%);
             --glass-border: 1px solid rgba(255, 255, 255, 0.10);
@@ -2487,12 +2487,26 @@
 
         html { background: #000; }
 
+        /* Original wallpaper restored, only lightly darkened so the glass blur stays visible */
         body {
             background-color: #000;
-            background-image: none;
+            background-image:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.50) 100%),
+                url('image_c221eb.png');
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        @media (max-width: 1024px) {
+            body {
+                background-image:
+                    linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 100%),
+                    url('image_c221eb.png');
+            }
         }
 
-        /* Soft ambient light behind the glass (true black everywhere else) */
+        /* Colour glow on top of the wallpaper for extra depth */
         body::before {
             content: "";
             position: fixed;
@@ -2500,10 +2514,8 @@
             z-index: -1;
             pointer-events: none;
             background:
-                radial-gradient(600px 420px at 12% 8%, rgba(90, 162, 255, 0.16), transparent 70%),
-                radial-gradient(560px 420px at 90% 22%, rgba(167, 112, 255, 0.13), transparent 70%),
-                radial-gradient(640px 460px at 55% 105%, rgba(52, 211, 153, 0.10), transparent 70%),
-                #000;
+                radial-gradient(600px 420px at 12% 8%, rgba(90, 162, 255, 0.14), transparent 70%),
+                radial-gradient(560px 420px at 90% 22%, rgba(167, 112, 255, 0.12), transparent 70%);
         }
 
         /* Glass surfaces */
@@ -2792,6 +2804,16 @@
                         </div>
                     </div>
 
+                    <div class="card">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <h2 style="border-bottom: none; margin: 0; padding: 0;">Income vs Expenses by Month</h2>
+                            <span id="trendSummary" style="font-size: 0.75rem; color: var(--color-fg-muted);"></span>
+                        </div>
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="monthlyTrendChart"></canvas>
+                        </div>
+                    </div>
+
                     <!-- Daily Spending & Activity Heatmap directly below the donut chart -->
                     <div class="card heatmap-card" id="heatmapCard">
                         <div class="card-header heatmap-header">
@@ -3048,6 +3070,58 @@
 
                 <!-- WANTS TAB -->
                 <section id="tab-wants" class="tab-pane">
+                    <div class="subnav" role="tablist">
+                        <button type="button" class="subnav-item active" data-sub="wantsMain" onclick="switchWantsSub('wantsMain')">🛍️ Wants</button>
+                        <button type="button" class="subnav-item" data-sub="wantsOutings" onclick="switchWantsSub('wantsOutings')">🎉 Outings</button>
+                    </div>
+
+                    <div id="wantsOutings" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Outings Tracker</h2>
+                            </div>
+                            <div class="outing-stats" id="outingStats"></div>
+
+                            <form onsubmit="addOuting(event)" class="form-grid entry-form">
+                                <div class="form-group form-group-date">
+                                    <label for="outingDate">Date</label>
+                                    <input type="date" id="outingDate" required>
+                                </div>
+                                <div class="form-group form-group-cat">
+                                    <label for="outingName">Outing / Event</label>
+                                    <input type="text" id="outingName" list="outingNameOptions" placeholder="e.g. Beach day, Movie night" required>
+                                    <datalist id="outingNameOptions"></datalist>
+                                </div>
+                                <div class="form-group">
+                                    <label for="outingType">Expense Type</label>
+                                    <select id="outingType">
+                                        <option>Food &amp; Drinks</option>
+                                        <option>Transport</option>
+                                        <option>Tickets / Entry</option>
+                                        <option>Activities</option>
+                                        <option>Shopping</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group form-group-amt">
+                                    <label for="outingAmt">Amount (<span class="curr-symbol">€</span>)</label>
+                                    <div class="input-calc-group">
+                                        <input type="number" id="outingAmt" step="0.01" min="0.01" placeholder="0.00" required title="Click 🧮 or double-click to calculate">
+                                        <button type="button" class="btn-calc-trigger" onclick="openAmountCalculator('outingAmt', 'Outing Expense')" title="Open Calculator" aria-label="Open Calculator">🧮</button>
+                                    </div>
+                                </div>
+                                <div class="form-group form-group-note">
+                                    <label for="outingNote">Note (Optional)</label>
+                                    <input type="text" id="outingNote" placeholder="e.g. Tickets for 3">
+                                </div>
+                                <button type="submit" class="btn-primary btn-submit">Add Outing Expense</button>
+                            </form>
+
+                            <div id="outingGroups"></div>
+                        </div>
+                    </div>
+
+                    <div id="wantsMain">
                     <div class="card">
                         <div class="card-header">
                             <h2>Wants Overview</h2>
@@ -3141,6 +3215,7 @@
                             </div>
                         </div>
                     </div>
+                    </div><!-- /wantsMain -->
                 </section>
 
                 <!-- SAVINGS TAB -->
@@ -3614,6 +3689,18 @@
 
     <!-- Toasts (replaces blocking alert() dialogs) -->
     <style>
+        .subnav { display: inline-flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); align-self: flex-start; }
+        .subnav-item { border-radius: 999px; border: none; background: transparent; height: 32px; box-shadow: none; color: var(--color-fg-muted); }
+        .subnav-item.active { background: linear-gradient(145deg, rgba(90,162,255,.35), rgba(167,112,255,.25)); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+        .outing-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+        .outing-stats .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); }
+        .outing-stats .pill strong { color: #fff; }
+        .outing-group { margin-top: 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; background: rgba(255,255,255,.04); overflow: hidden; }
+        .outing-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+        .outing-group-head h3 { font-size: 1rem; color: #fff; }
+        .outing-group-head small { color: var(--color-fg-muted); margin-left: 8px; font-weight: 400; }
+        .outing-group-total { font-weight: 700; color: #fff; white-space: nowrap; }
+        .outing-group table { margin: 0; }
         #toastHost { position: fixed; right: 16px; bottom: 16px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
         .toast { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; background: var(--color-btn-bg); color: var(--color-fg-default); border: 1px solid var(--color-border-default); border-left: 4px solid var(--color-accent-fg); border-radius: 8px; box-shadow: 0 8px 24px rgba(1,4,9,.5); font-size: 13px; white-space: pre-line; }
         .toast.error { border-left-color: #f85149; }
@@ -4128,7 +4215,7 @@
 
         function resetDateInputs() {
             const today = getTodayString();
-            ['needs', 'wants', 'savings'].forEach(type => {
+            ['needs', 'wants', 'savings', 'outing'].forEach(type => {
                 const el = document.getElementById(`${type}Date`);
                 if (el) el.value = today;
             });
@@ -4137,7 +4224,7 @@
         }
 
         function setupDatePickers() {
-            ['needsDate', 'wantsDate', 'savingsDate', 'selectedMonthInput', 'editRecordDate', 'tripExpDate', 'editTripExpDate', 'incomeDateInput'].forEach(id => {
+            ['needsDate', 'wantsDate', 'savingsDate', 'outingDate', 'selectedMonthInput', 'editRecordDate', 'tripExpDate', 'editTripExpDate', 'incomeDateInput'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
                     el.addEventListener('click', () => {
@@ -4419,6 +4506,11 @@
                 note: tx.note || '',
                 createdAt: Date.now() + offset
             };
+            if (tx.outing) {
+                copy.outing = true;
+                copy.outingName = tx.outingName || '';
+                copy.outingType = tx.outingType || 'Other';
+            }
             if (tx.recurring) {
                 copy.recurring = true;
                 copy.seriesId = tx.seriesId || tx.id;
@@ -4769,6 +4861,7 @@
                         try {
                             renderHeatmap();
                             if (overviewChart) overviewChart.resize();
+                            if (trendChart) trendChart.resize();
                         } catch (err) {
                             console.error("Tab switch heatmap render error:", err);
                         }
@@ -4776,6 +4869,162 @@
                 });
             });
         }
+
+        // ---------- Outings sub-tab (stored as 'wants' transactions flagged outing:true) ----------
+        window.switchWantsSub = function (id) {
+            ['wantsMain', 'wantsOutings'].forEach(s => {
+                document.getElementById(s).style.display = (s === id) ? '' : 'none';
+            });
+            document.querySelectorAll('#tab-wants .subnav-item').forEach(b =>
+                b.classList.toggle('active', b.dataset.sub === id));
+            try { if (id === 'wantsMain') { [groceriesDonut, clothingDonut, eatingOutDonut].forEach(c => c && c.resize()); } } catch (e) { }
+        };
+
+        window.addOuting = async function (e) {
+            e.preventDefault();
+            const name = document.getElementById('outingName').value.trim();
+            const amount = parseFloat(document.getElementById('outingAmt').value);
+            const date = document.getElementById('outingDate').value || getTodayString();
+            if (!name || !(amount > 0)) { alert('Please enter an outing name and a valid amount.'); return; }
+            const newTx = {
+                date,
+                type: 'wants',
+                category: 'Outings',
+                outing: true,
+                outingName: name,
+                outingType: document.getElementById('outingType').value,
+                amount,
+                note: document.getElementById('outingNote').value.trim(),
+                createdAt: Date.now()
+            };
+            document.getElementById('outingAmt').value = '';
+            document.getElementById('outingNote').value = '';
+            const txMonth = date.slice(0, 7);
+            if (txMonth !== selectedMonthKey) {
+                selectedMonthKey = txMonth;
+                const mInput = document.getElementById('selectedMonthInput');
+                if (mInput) mInput.value = selectedMonthKey;
+                updateIncomeForMonth();
+            }
+            try {
+                await addDoc(collection(db, "users", currentUser.uid, "transactions"), newTx);
+            } catch (err) {
+                alert('Failed to add outing expense: ' + err.message);
+            }
+        };
+
+        function renderOutings() {
+            const host = document.getElementById('outingGroups');
+            if (!host) return;
+            const fmt = getFormatter();
+            const all = transactions.filter(t => t.outing);
+            const dl = document.getElementById('outingNameOptions');
+            if (dl) dl.innerHTML = [...new Set(all.map(t => t.outingName).filter(Boolean))]
+                .map(n => `<option value="${esc(n)}">`).join('');
+
+            const month = all.filter(t => t.date && t.date.startsWith(selectedMonthKey))
+                .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+            const total = month.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+            const groups = {};
+            month.forEach(t => { (groups[t.outingName || 'Unnamed outing'] = groups[t.outingName || 'Unnamed outing'] || []).push(t); });
+            const byType = {};
+            month.forEach(t => { const k = t.outingType || 'Other'; byType[k] = (byType[k] || 0) + (Number(t.amount) || 0); });
+
+            const stats = document.getElementById('outingStats');
+            if (stats) {
+                const names = Object.keys(groups).length;
+                stats.innerHTML = `<span class="pill">Total <strong>${fmt.format(total)}</strong></span>
+                    <span class="pill">Outings <strong>${names}</strong></span>
+                    <span class="pill">Expenses <strong>${month.length}</strong></span>
+                    <span class="pill">Avg / outing <strong>${fmt.format(names ? total / names : 0)}</strong></span>` +
+                    Object.entries(byType).sort((a, b) => b[1] - a[1])
+                        .map(([k, v]) => `<span class="pill">${esc(k)} <strong>${fmt.format(v)}</strong></span>`).join('');
+            }
+
+            if (!month.length) {
+                host.innerHTML = `<div class="empty-state" style="padding: 24px;">No outing expenses for ${esc(selectedMonthKey)} yet. Add your first one above 🎉</div>`;
+                return;
+            }
+            host.innerHTML = Object.entries(groups).map(([name, txs]) => {
+                const sub = txs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+                const dates = txs.map(t => t.date).sort();
+                const range = dates[0] === dates[dates.length - 1] ? formatDisplayDate(dates[0]) : `${formatDisplayDate(dates[0])} – ${formatDisplayDate(dates[dates.length - 1])}`;
+                const rows = txs.map(t => `<tr>
+                    <td style="white-space: nowrap;">${formatDisplayDate(t.date)}</td>
+                    <td><strong style="color: var(--color-fg-default);">${esc(t.outingType || 'Other')}</strong>${t.note ? `<span class="note-text">${esc(t.note)}</span>` : ''}</td>
+                    <td class="amount-col">${fmt.format(t.amount)}</td>
+                    <td class="actions-cell">
+                        <button type="button" class="action-btn edit-btn" onclick="openEditModal('${t.id}')" title="Edit entry" aria-label="Edit entry">✏️</button>
+                        <button type="button" class="action-btn delete-btn" onclick="deleteEntry('${t.id}')" title="Delete entry" aria-label="Delete entry">✕</button>
+                    </td></tr>`).join('');
+                return `<div class="outing-group">
+                    <div class="outing-group-head"><h3>🎉 ${esc(name)}<small>${range} · ${txs.length} item${txs.length === 1 ? '' : 's'}</small></h3><span class="outing-group-total">${fmt.format(sub)}</span></div>
+                    <table><tbody>${rows}</tbody></table></div>`;
+            }).join('');
+        }
+
+        let trendChart = null;
+        function updateTrendChart() {
+            const canvas = document.getElementById('monthlyTrendChart');
+            if (!canvas) return;
+            const incomes = (userDataCache && userDataCache.monthlyIncomes) || {};
+            const spentByMonth = {};
+            transactions.forEach(tx => {
+                if (!tx.date) return;
+                const k = tx.date.slice(0, 7);
+                spentByMonth[k] = (spentByMonth[k] || 0) + (Number(tx.amount) || 0);
+            });
+            const months = [...new Set([...Object.keys(incomes), ...Object.keys(spentByMonth)])]
+                .filter(k => /^\d{4}-\d{2}$/.test(k)).sort().slice(-12);
+            const labels = months.map(k => {
+                const [y, m] = k.split('-').map(Number);
+                return new Date(y, m - 1, 1).toLocaleString('default', { month: 'short', year: '2-digit' });
+            });
+            const inc = months.map(k => Number(incomes[k]) || 0);
+            const exp = months.map(k => spentByMonth[k] || 0);
+            const net = months.map((_, i) => inc[i] - exp[i]);
+            const fmt = getFormatter();
+
+            const sumEl = document.getElementById('trendSummary');
+            if (sumEl) {
+                const ti = inc.reduce((a, b) => a + b, 0), te = exp.reduce((a, b) => a + b, 0);
+                sumEl.textContent = months.length ? `${months.length} mo · Income ${fmt.format(ti)} · Expenses ${fmt.format(te)} · Net ${fmt.format(ti - te)}` : 'No data yet';
+            }
+
+            if (!trendChart) {
+                trendChart = new Chart(canvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Income', data: inc, backgroundColor: 'rgba(52, 211, 153, 0.75)', borderColor: '#34d399', borderWidth: 1, borderRadius: 6 },
+                            { label: 'Expenses', data: exp, backgroundColor: 'rgba(255, 107, 107, 0.75)', borderColor: '#ff6b6b', borderWidth: 1, borderRadius: 6 },
+                            { label: 'Net', data: net, type: 'line', borderColor: '#5aa2ff', backgroundColor: '#5aa2ff', borderWidth: 2, tension: 0.35, pointRadius: 3 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#98a2b3' } },
+                            y: { grid: { color: 'rgba(255,255,255,0.07)' }, ticks: { color: '#98a2b3' } }
+                        },
+                        plugins: {
+                            legend: { labels: { color: '#e8ecf2', usePointStyle: true } },
+                            tooltip: { callbacks: { label: c => `${c.dataset.label}: ${trendFmt().format(c.parsed.y)}` } }
+                        }
+                    }
+                });
+            } else {
+                trendChart.data.labels = labels;
+                trendChart.data.datasets[0].data = inc;
+                trendChart.data.datasets[1].data = exp;
+                trendChart.data.datasets[2].data = net;
+                trendChart.update();
+            }
+        }
+        function trendFmt() { return getFormatter(); }
 
         function updateDashboard() {
             const fmt = getFormatter();
@@ -4960,6 +5209,9 @@
                 }
                 overviewChart.update();
             }
+
+            try { updateTrendChart(); } catch (err) { console.error("Trend chart error:", err); }
+            try { renderOutings(); } catch (err) { console.error("Outings render error:", err); }
 
             if (groceriesDonut) {
                 const limit = categoryLimits["groceries"];
@@ -5497,7 +5749,8 @@
 
             typeTxs.forEach(tx => {
                 const noteHtml = (tx.note ? `<span class="note-text">${esc(tx.note)}</span>` : '') +
-                    (tx.recurring ? `<span class="note-text" title="Repeats every month">🔁 monthly</span>` : '');
+                    (tx.outing ? `<span class="note-text">🎉 ${esc(tx.outingName || 'Outing')} · ${esc(tx.outingType || '')}</span>` : '') +
+                (tx.recurring ? `<span class="note-text" title="Repeats every month">🔁 monthly</span>` : '');
                 tbody.innerHTML += `
                     <tr>
                         <td style="white-space: nowrap;">${formatDisplayDate(tx.date)}</td>
