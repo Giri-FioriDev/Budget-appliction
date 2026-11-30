@@ -2491,7 +2491,11 @@
                 <div class="header-actions">
                     <div class="month-picker-container">
                         <label for="selectedMonthInput" class="month-label">Active Month</label>
-                        <input type="month" id="selectedMonthInput" class="month-input">
+                        <div style="display:flex; gap:4px; align-items:center;">
+                            <button type="button" class="month-step" onclick="stepMonth(-1)" aria-label="Previous month" title="Previous month">◀</button>
+                            <input type="month" id="selectedMonthInput" class="month-input">
+                            <button type="button" class="month-step" onclick="stepMonth(1)" aria-label="Next month" title="Next month">▶</button>
+                        </div>
                     </div>
                     <button type="button" id="headerUploadBtn" class="btn-primary" style="height: 34px; gap: 6px;">
                         <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
@@ -3408,6 +3412,45 @@
         </div>
     </div>
 
+    <!-- Toasts (replaces blocking alert() dialogs) -->
+    <style>
+        #toastHost { position: fixed; right: 16px; bottom: 16px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
+        .toast { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; background: var(--color-btn-bg); color: var(--color-fg-default); border: 1px solid var(--color-border-default); border-left: 4px solid var(--color-accent-fg); border-radius: 8px; box-shadow: 0 8px 24px rgba(1,4,9,.5); font-size: 13px; white-space: pre-line; }
+        .toast.error { border-left-color: #f85149; }
+        .toast.success { border-left-color: var(--color-success-fg); }
+        .toast button { margin-left: auto; padding: 0 6px; background: transparent; border: none; color: var(--color-accent-fg); font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .empty-actions { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+        .month-step { height: 34px; width: 34px; padding: 0; border: 1px solid var(--color-border-muted); }
+    </style>
+    <div id="toastHost" role="status" aria-live="polite"></div>
+    <script>
+        window.showToast = function (msg, opts) {
+            opts = opts || {};
+            const host = document.getElementById('toastHost');
+            const t = document.createElement('div');
+            t.className = 'toast ' + (opts.type || '');
+            const span = document.createElement('span');
+            span.textContent = msg;
+            t.appendChild(span);
+            const remove = () => t.remove();
+            if (opts.action) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = opts.action.label;
+                b.onclick = () => { remove(); opts.action.run(); };
+                t.appendChild(b);
+            }
+            host.appendChild(t);
+            setTimeout(remove, opts.duration || (opts.type === 'error' ? 8000 : 4000));
+        };
+        // Route every existing alert() call through a non-blocking toast
+        window.alert = function (msg) {
+            const m = String(msg);
+            const bad = /fail|error|denied|invalid|cannot|please|no (data|eligible|trip)|locked/i.test(m);
+            showToast(m, { type: bad ? 'error' : 'success' });
+        };
+    </script>
+
     <!-- Copy Transactions Modal -->
     <style>
         .recurring-check { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--color-fg-muted); cursor: pointer; }
@@ -4281,8 +4324,32 @@
             }
         };
 
+        window.stepMonth = function (delta) {
+            const [y, m] = selectedMonthKey.split('-').map(Number);
+            const d = new Date(y, m - 1 + delta, 1);
+            const input = document.getElementById('selectedMonthInput');
+            input.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            input.dispatchEvent(new Event('change'));
+        };
+
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
         window.deleteEntry = async function (id) {
+            const tx = transactions.find(t => t.id === id);
             await deleteDoc(doc(db, "users", currentUser.uid, "transactions", id));
+            if (tx) {
+                const { id: _omit, ...data } = tx;
+                showToast(`Deleted "${tx.category}"`, {
+                    duration: 6000,
+                    action: {
+                        label: 'Undo',
+                        run: () => setDoc(doc(db, "users", currentUser.uid, "transactions", id), data)
+                            .catch(err => alert('Undo failed: ' + err.message))
+                    }
+                });
+            }
         };
 
         const donutCenterPlugin = {
@@ -5169,17 +5236,21 @@
             });
 
             if (typeTxs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No data available for ${selectedMonthKey}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No data available for ${selectedMonthKey}
+                    <div class="empty-actions">
+                        <button type="button" onclick="document.getElementById('${type}Cat').focus()">+ Add first entry</button>
+                        <button type="button" onclick="openCopyModal()">📋 Copy from another month</button>
+                    </div></td></tr>`;
                 return;
             }
 
             typeTxs.forEach(tx => {
-                const noteHtml = (tx.note ? `<span class="note-text">${tx.note}</span>` : '') +
+                const noteHtml = (tx.note ? `<span class="note-text">${esc(tx.note)}</span>` : '') +
                     (tx.recurring ? `<span class="note-text" title="Repeats every month">🔁 monthly</span>` : '');
                 tbody.innerHTML += `
                     <tr>
                         <td style="white-space: nowrap;">${formatDisplayDate(tx.date)}</td>
-                        <td><strong style="color: var(--color-fg-default);">${tx.category}</strong>${noteHtml}</td>
+                        <td><strong style="color: var(--color-fg-default);">${esc(tx.category)}</strong>${noteHtml}</td>
                         <td class="amount-col">${fmt.format(tx.amount)}</td>
                         <td class="actions-cell">
                             <button type="button" class="action-btn edit-btn" onclick="openEditModal('${tx.id}')" title="Edit entry" aria-label="Edit entry">✏️</button>
