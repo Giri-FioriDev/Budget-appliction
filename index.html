@@ -2959,6 +2959,105 @@
             *, *::before, *::after { animation: none !important; transition: none !important; }
         }
     </style>
+    <style id="mobile-fixes">
+        /* ===== Checkboxes: never inherit the text-input look ===== */
+        input[type="checkbox"], input[type="radio"] {
+            -webkit-appearance: auto;
+            appearance: auto;
+            width: 18px;
+            height: 18px;
+            min-width: 18px;
+            padding: 0;
+            margin: 0;
+            border-radius: 4px;
+            background: none;
+            box-shadow: none;
+            backdrop-filter: none; -webkit-backdrop-filter: none;
+            accent-color: var(--note-100);
+            cursor: pointer;
+            flex-shrink: 0;
+            vertical-align: middle;
+        }
+        input[type="checkbox"]:focus { box-shadow: 0 0 0 3px rgba(241, 237, 228, 0.18); }
+        label.recurring-check { font-size: 13px; gap: 8px; line-height: 1.3; }
+        .recurring-check input[type="checkbox"], #copyTxList label input[type="checkbox"] { width: 18px; height: 18px; }
+
+        /* Table text should wrap cleanly, never push the table sideways */
+        td { overflow-wrap: anywhere; }
+        td.amount-col, .actions-cell { white-space: nowrap; overflow-wrap: normal; }
+
+        @media (max-width: 640px) {
+            body { font-size: 15px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+            /* --- Header: stack title and actions --- */
+            header { flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 18px; }
+            header h1 { font-size: 1.6rem; }
+            header p { font-size: 0.9rem; }
+            .header-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+            .header-actions .month-picker-container { grid-column: 1 / -1; }
+            .header-actions .month-picker-container > div { width: 100%; }
+            .month-input { flex: 1; min-width: 0; }
+            .header-actions > button { width: 100%; font-size: 13px; padding: 0 10px; }
+            #logoutBtn { grid-column: 1 / -1; }
+
+            /* --- Tabs: compact, swipeable, edge fade hints there is more --- */
+            .UnderlineNav {
+                gap: 18px;
+                margin-bottom: 18px;
+                padding: 0 4px;
+                scroll-snap-type: x proximity;
+                -webkit-overflow-scrolling: touch;
+                -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+                mask-image: linear-gradient(90deg, #000 88%, transparent);
+            }
+            .UnderlineNav-item { font-size: 0.9rem; padding: 10px 2px; flex-shrink: 0; scroll-snap-align: start; }
+            .subnav { gap: 16px; overflow-x: auto; scrollbar-width: none; }
+            .subnav::-webkit-scrollbar { display: none; }
+            .subnav-item { flex-shrink: 0; white-space: nowrap; font-size: 0.88rem; }
+
+            /* --- Cards --- */
+            .card { padding: 16px; gap: 16px; }
+            .card-header h2 { font-size: 1.1rem; }
+            .tab-pane.active { gap: 16px; }
+
+            /* --- Inputs & buttons: 16px stops iOS focus-zoom, 42px touch targets --- */
+            input:not([type="checkbox"]):not([type="radio"]), select { font-size: 16px; min-height: 42px; }
+            input[type="date"] { height: 42px; }
+            button { height: auto; min-height: 40px; font-size: 14px; }
+            .entry-form .btn-submit { height: 44px; font-size: 15px; }
+            .month-step { min-height: 42px; height: 42px; width: 42px; flex-shrink: 0; }
+            .UnderlineNav-item, .subnav-item { min-height: 0; }
+            .btn-toggle-eye, .toast button { min-height: 0; }
+            input[type="checkbox"], input[type="radio"],
+            .recurring-check input[type="checkbox"], #copyTxList label input[type="checkbox"] { width: 20px; height: 20px; min-width: 20px; }
+            label.recurring-check { font-size: 14px; padding: 6px 0; }
+
+            /* --- Transaction tables --- */
+            .table-container {
+                max-height: 60vh;
+                overflow-y: auto;
+                overscroll-behavior: auto;   /* let the page keep scrolling at the table's edges */
+                touch-action: pan-x pan-y;
+                border-radius: 12px;
+                border: 1px solid var(--hair);
+            }
+            table { font-size: 13.5px; }
+            th, td { padding: 10px 8px; }
+            th { font-size: 11.5px; }
+            td:first-child, th:first-child { padding-left: 10px; }
+            .note-text { font-size: 11.5px; }
+            .action-btn { min-height: 34px; min-width: 34px; padding: 4px; font-size: 14px; }
+            .actions-cell { padding-right: 6px; }
+            .empty-state { padding: 20px 10px; }
+            .empty-actions button { width: 100%; }
+        }
+
+        @media (max-width: 380px) {
+            th, td { padding: 9px 6px; font-size: 12.5px; }
+            .action-btn { min-width: 30px; }
+            .header-actions { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 
 <body>
@@ -6157,6 +6256,8 @@
                 }
                 let h = head ? head.offsetHeight : 0;
                 for (let i = 0; i < VISIBLE_ROWS; i++) h += rows[i].offsetHeight;
+                // On phones never let the inner scroll area take over the screen
+                if (window.innerWidth <= 640) h = Math.min(h, Math.round(window.innerHeight * 0.6));
                 box.style.maxHeight = (h + 2) + 'px';
             });
         }
