@@ -4972,7 +4972,7 @@ const clearDirty=id=>{const s=loadDirty();if(s.delete(id))saveDirty(s)};
 const cleanForDb=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
 const saveLocalPlanner=()=>{try{localStorage.setItem('plan2027',JSON.stringify(demo?real:D))}catch{}};
 function put(id,data,wait=0){if(data===null)delete D[id];else D[id]=data;if(demo)return;markDirty(id);saveLocalPlanner();pend[id]=(pend[id]||0)+!timers[id];clearTimeout(timers[id]);const run=()=>{timers[id]=0;chain[id]=(chain[id]||Promise.resolve()).then(()=>flush(id))};if(wait<=0)run();else timers[id]=setTimeout(run,wait)}
-async function flush(id){const v=(demo?real:D)[id];try{if(store&&store.setDoc){const ref=store.doc(store.db,'users',store.uid,'planner',id);v===undefined?await store.deleteDoc(ref):await store.setDoc(ref,cleanForDb(v));clearDirty(id);saveLocalPlanner();if(!demo)ready()}else if(store){const r=store.db.doc(store.path+id);v===undefined?await r.delete():await r.set(cleanForDb(v));clearDirty(id)}else{saveLocalPlanner()}}catch(e){console.error('Planner save failed:',e);markDirty(id);saveLocalPlanner();where('Could not sync right now. Saved locally and will retry.');window.showToast?.('Could not sync '+(id==='meds'?'medicines':'planner')+': '+(e?.message||'check connection'),{type:'error'})}if(!--pend[id])delete pend[id]}
+async function flush(id){const v=(demo?real:D)[id];try{if(store&&store.setDoc){const ref=store.doc(store.db,'users',store.uid,'planner',id);v===undefined?await store.deleteDoc(ref):await store.setDoc(ref,cleanForDb(v));clearDirty(id);saveLocalPlanner();if(!demo)ready()}else if(store){const r=store.db.doc(store.path+id);v===undefined?await r.delete():await r.set(cleanForDb(v));clearDirty(id)}else{saveLocalPlanner()}}catch(e){console.error('Planner save failed:',e);markDirty(id);saveLocalPlanner();const isPerm=/permission/i.test((e?.code||'')+' '+(e?.message||''));where(isPerm?'Sync blocked: allow /users/{uid}/planner in Firestore rules.':'Could not sync right now. Saved locally and will retry.');window.showToast?.(isPerm?'Sync blocked by Firestore rules on users/{uid}/planner. Update rules to allow allSubcollections.':'Could not sync '+(id==='meds'?'medicines':id.startsWith('goal-')?'goals':'planner')+': '+(e?.message||'check connection'),{type:'error',duration:9000})}if(!--pend[id])delete pend[id]}
 const setDay=(p,w)=>put('day-'+sel,{...day(sel),k:habs().length,...p},w),where=t=>$('#where').textContent=t;
 function toast(t,undo){const e=$('#toast');e.hidden=false;$('span',e).textContent=t;$('button',e).onclick=()=>{undo();e.hidden=true;draw()};clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,6000)}
 const drop=(id,t)=>{const old=D[id];put(id,null);toast(t,()=>put(id,old));draw()},html=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
@@ -5279,20 +5279,34 @@ const ready=()=>where(store?'Synced to your Google account across devices.':'Sav
 let _plannerUnsub=null,_plannerMigrated=false,_bridgeConnected=false,_dirtySyncBusy=false,_lastPullAt=0,_activeAuth=null;
 try{D=JSON.parse(localStorage.getItem('plan2027'))||{}}catch{}
 where('Opening your planner…');go(location.hash.slice(1)||'today');
+const RESCUE_KEY='plan2027_rescued_v1';
+const _rescuedOnce=()=>{try{return localStorage.getItem(RESCUE_KEY)==='1'}catch{return false}};
+const _markRescued=()=>{try{localStorage.setItem(RESCUE_KEY,'1')}catch{}};
 async function syncPendingPlanner(authInfo,colRef,serverSnap){
   if(!authInfo||!colRef||_dirtySyncBusy)return false;
   let localData={};try{localData=JSON.parse(localStorage.getItem('plan2027'))||{}}catch{}
   const dirty=loadDirty();
   const toPush=[];
+  const serverKeys=serverSnap?.keys||new Set();
   if(serverSnap&&serverSnap.empty&&!_plannerMigrated){
     _plannerMigrated=true;
     Object.keys(localData).forEach(k=>{if(!toPush.includes(k))toPush.push(k)});
   }
   dirty.forEach(k=>{if(!pend[k]&&!toPush.includes(k))toPush.push(k)});
-  if(serverSnap&&!serverSnap.hasMedsDoc&&localData.meds&&Array.isArray(localData.meds.list)&&localData.meds.list.length>0&&!toPush.includes('meds')){
+  // One-time merge of any pre-fix local-only goals/meds/events/habits that never reached Firestore
+  const doRescue=!!(serverSnap&&!_rescuedOnce());
+  if(doRescue){
+    Object.keys(localData).forEach(k=>{
+      if(serverKeys.has(k)||toPush.includes(k)||localData[k]===undefined)return;
+      if(k==='meds'){if(Array.isArray(localData.meds?.list)&&localData.meds.list.length>0)toPush.push(k)}
+      else if(k==='prefs'){if(Array.isArray(localData.prefs?.habits)&&localData.prefs.habits.length>0)toPush.push(k)}
+      else if(k==='target'){if(localData.target?.a||localData.target?.x)toPush.push(k)}
+      else if(/^(goal|event|save)-/.test(k))toPush.push(k);
+    });
+  }else if(serverSnap&&!serverSnap.hasMedsDoc&&localData.meds&&Array.isArray(localData.meds.list)&&localData.meds.list.length>0&&!toPush.includes('meds')){
     toPush.push('meds');
   }
-  if(!toPush.length)return false;
+  if(!toPush.length){if(doRescue)_markRescued();return false}
   _dirtySyncBusy=true;
   try{
     const batch=authInfo.writeBatch(authInfo.db);
@@ -5304,10 +5318,14 @@ async function syncPendingPlanner(authInfo,colRef,serverSnap){
     });
     await batch.commit();
     const s=loadDirty();toPush.forEach(k=>s.delete(k));saveDirty(s);
+    if(doRescue)_markRescued();
     return true;
   }catch(err){
     console.error('Planner sync push failed:',err);
-    where('Could not sync planner right now. Will retry when online.');
+    const code=err?.code||'';
+    const isPerm=/permission/i.test(code+' '+(err?.message||''));
+    where(isPerm?'Sync blocked: allow /users/{uid}/planner in Firestore rules.':'Could not sync planner right now. Will retry when online.');
+    window.showToast?.(isPerm?'Planner sync blocked by Firestore rules (users/{uid}/planner). See instructions to allow allSubcollections.':'Could not sync planner: '+(err?.message||'check connection'),{type:'error',duration:9000});
     return false;
   }finally{_dirtySyncBusy=false}
 }
@@ -5350,7 +5368,7 @@ function connectBridge(){
       let localData={};try{localData=JSON.parse(localStorage.getItem('plan2027'))||{}}catch{}
       if(!snap.metadata?.fromCache){
         const hasMedsDoc=Object.prototype.hasOwnProperty.call(N,'meds');
-        const pushed=await syncPendingPlanner(authInfo,colRef,{empty:snap.empty,hasMedsDoc});
+        const pushed=await syncPendingPlanner(authInfo,colRef,{empty:snap.empty,hasMedsDoc,keys:new Set(Object.keys(N))});
         if(pushed)return;
       }
       // Keep any unsynced local changes (including deletes) from being overwritten before they upload
@@ -5359,7 +5377,7 @@ function connectBridge(){
       if(demo)real=N;
       else{D=N;saveLocalPlanner();if(!/^(text|textarea)$/.test(document.activeElement?.type||'')&&!inBudget(document.activeElement))draw()}
       if(!snap.metadata?.fromCache&&!demo)ready();
-    },(err)=>{console.error('Planner snapshot error:',err);where('Could not sync planner right now. Check Firestore rules.')});
+    },(err)=>{console.error('Planner snapshot error:',err);const isPerm=/permission/i.test((err?.code||'')+' '+(err?.message||''));where(isPerm?'Sync blocked: allow /users/{uid}/planner in Firestore rules.':'Could not sync planner right now. Check Firestore rules.');window.showToast?.(isPerm?'Planner sync blocked by Firestore rules (missing permission on users/{uid}/planner).':'Planner sync error: '+(err?.message||'check Firestore rules'),{type:'error',duration:9000})});
   });
 }
 if(window.BudgetBridge)connectBridge();
