@@ -2650,6 +2650,38 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 
 <style id="bt-frosted-glass">
 
+
+/* Available month pills inside Money tab flow ribbon card */
+.bt-flow-months {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.bt-flow-months .pill {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+    border-radius: 16px;
+}
+.bt-flow-months .bt-mnav {
+    min-height: 32px;
+    width: 32px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    border-radius: 50%;
+}
+.bt-flow-months .bt-mlbl {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink2);
+    padding: 0 4px;
+    white-space: nowrap;
+}
+
 /* ===== Auth Gate (floating frosted glass over the live 3D city) ===== */
 #bt-auth-gate {
     position: fixed;
@@ -3238,7 +3270,7 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
 .line{display:flex;gap:10px;align-items:center;min-height:46px;border-bottom:.5px solid rgba(255,255,255,.18)}.line span{flex:1}.line b{font-weight:600}
 @media(max-width:900px){.side{grid-template-columns:1fr;align-items:end}.side>:first-child{min-height:38vh;align-items:flex-start;align-content:flex-start}.day{height:46px;align-items:center;justify-content:center;padding:2px}.day em{font-size:0;line-height:0}.day em::before{margin:0}.grid{gap:5px}}
 </style>
-<section id="v-calendar" hidden><div class="view"><div class="side"><div class="head" style="align-self:start"><div><h1 id="ctitle"></h1><p id="csub"></p></div></div>
+<section id="v-calendar" hidden><div class="view"><div class="side"><div class="head" style="align-self:start"><div><h1 id="ctitle"></h1><p id="csub"></p></div><div class="step"><button class="pill" id="cprevy" aria-label="Previous year"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="cnexty" aria-label="Next year"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
   <div class="glass card rise"><div class="months" id="months"></div><div class="grid" id="grid"></div><div class="evt"><div><h2 id="evd"></h2><div id="evs"></div></div><form id="evf"><input class="field" id="evt" maxlength="60" placeholder="Add an event" aria-label="Event"><button class="btn">Add</button></form><button class="pill" id="evgo">Open day</button></div></div></div></div></section>
 
 <style>
@@ -3284,7 +3316,7 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
 </style>
 <section id="v-money" hidden><div class="view"><div class="side" style="grid-template-columns:minmax(0,.72fr) minmax(0,1fr);flex:0 0 auto"><div class="head" style="align-self:start"><div><h1>Money</h1><p id="msub"></p></div></div><div class="mright">
   <div class="glass card rise" style="padding:22px 28px"><div class="save"><div><p style="font-weight:500;font-size:17px;color:var(--ink2)" id="mname"></p><div class="num big" id="msum">€0</div></div><div class="facts" id="facts"></div></div><div class="adds" id="adds" style="margin-top:14px"></div><form id="mt"><input class="field" id="mtn" maxlength="32" placeholder="Saving for" aria-label="Saving for"><input class="field" id="mta" inputmode="decimal" placeholder="Amount you need" aria-label="Target amount"><button class="btn">Save goal</button></form></div>
-  <div class="glass card rise" style="padding:22px 28px"><header style="margin-bottom:12px"><h2 id="kept" style="font-size:25px;letter-spacing:-.03em"></h2><button class="pill" id="mlist">Edit list</button></header><div class="flow" id="flow"></div><div id="ents" hidden></div><form id="mf"><input class="field" id="ml" maxlength="40" placeholder="What for" aria-label="What for"><input class="field" id="ma" inputmode="decimal" placeholder="Amount" aria-label="Amount"><button class="btn" value="out">Money out</button><button class="pill" value="in">Money in</button></form></div></div></div>
+  <div class="glass card rise" style="padding:22px 28px"><header style="margin-bottom:10px"><h2 id="kept" style="font-size:25px;letter-spacing:-.03em"></h2><button class="pill" id="mlist">Edit list</button></header><div class="bt-flow-months" id="btFlowMonths"></div><div class="flow" id="flow"></div><div id="ents" hidden></div><form id="mf"><input class="field" id="ml" maxlength="40" placeholder="What for" aria-label="What for"><input class="field" id="ma" inputmode="decimal" placeholder="Amount" aria-label="Amount"><button class="btn" value="out">Money out</button><button class="pill" value="in">Money in</button></form></div></div></div>
 <div id="budget-tracker-root">
 <div id="app-container" class="app-container" style="display: none;">
         <div class="content-column">
@@ -4164,7 +4196,7 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
 #toast.glass{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);border-radius:28px;padding:6px 6px 6px 22px;display:flex;gap:14px;align-items:center;font-weight:500;z-index:9}
 .spark{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;box-shadow:0 0 14px 7px rgba(255,222,160,.95),0 0 60px 24px rgba(255,200,120,.55);pointer-events:none;z-index:8}
 </style>
-<section id="v-year" hidden><div class="view"><div class="head"><div><h1>Your year</h1><p>365 windows. One for every day.</p></div><button class="btn" id="full" style="margin:0 0 6px auto">See the whole city lit</button></div>
+<section id="v-year" hidden><div class="view"><div class="head"><div><h1 id="ytitle">Your year</h1><p id="ysub">365 windows. One for every day.</p></div><div class="step"><button class="pill" id="yprev" aria-label="Previous year"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="ynext" aria-label="Next year"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="btn" id="full" style="margin:0 0 6px auto">See the whole city lit</button></div>
   <div class="dock"><div class="glass card stat rise"><span class="num" id="s1"></span><p>windows lit</p></div><div class="glass card stat rise"><span class="num" id="s2"></span><p>days in a row</p></div><div class="glass card stat rise"><span class="num" id="s3"></span><p>best streak</p></div><div class="glass card rise" id="bars"></div></div></div></section>
 <div id="foot"><span id="where"></span><button class="pill" id="sample">See it with sample data</button><button class="pill" id="footSignOut" hidden>Sign out</button></div>
 </main>
@@ -4621,8 +4653,13 @@ if ('serviceWorker' in navigator) {
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M='January February March April May June July August September October November December'.split(' '),W='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
-const dim=m=>new Date(2027,m+1,0).getDate(),pad=n=>String(n).padStart(2,'0'),iso=(m,d)=>`2027-${pad(m+1)}-${pad(d)}`,dt=s=>new Date(2027,+s.slice(5,7)-1,+s.slice(8)),toIso=d=>iso(d.getMonth(),d.getDate()),ALL=[];
-for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++)ALL.push(iso(m,d));
+const pad=n=>String(n).padStart(2,'0');
+const dim=(m,y=yr)=>new Date(y,m+1,0).getDate();
+const iso=(m,d,y=yr)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const dt=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+const toIso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const buildYear=y=>{const a=[];for(let m=0;m<12;m++)for(let d=1;d<=dim(m,y);d++)a.push(iso(m,d,y));return a};
+const REAL_TODAY=toIso(new Date());
 const inBudget=el=>!!(el&&el.closest&&el.closest('#budget-tracker-root,#bt-auth-gate,#importModal,#firebaseConfigModal,#editRecordModal,#copyModal,#editTripExpenseModal,#amountCalculatorModal,#toastHost,#heatmapFloatingTooltip'));
 const btFmt=(n,cur)=>{try{return new Intl.NumberFormat('en-DE',{style:'currency',currency:cur||'EUR',maximumFractionDigits:0}).format(Math.round(n))}catch(e){return '€'+Math.round(n).toLocaleString('en-US')}};
 const btMoney=(n)=>{const st=window.BudgetBridge?.getState();return btFmt(n,demo?'EUR':(st?.currency||'EUR'))};
@@ -4635,7 +4672,8 @@ const ico=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]||I.st
 const IDEAS=[['Walk 20 minutes','walk'],['Read 10 pages','book'],['Cook at home','pan'],['Call someone','heart'],['Phone off by 10','moon'],['Write one page','pen'],['Time outside','leaf']],MOOD=[['Sunny','sun'],['Mostly sunny','part'],['Cloudy','cloud'],['Rainy','rain'],['Stormy','storm']];
 
 /* data: one document per thing, so nothing gets overwritten */
-let D={},demo=false,store=null,real={},today=(()=>{const n=new Date(),y=n.getFullYear();return y<2027?'2027-01-01':y>2027?'2027-12-31':toIso(n)})(),sel=today,mon=dt(sel).getMonth(),pend={},timers={},chain={},view='today',lit=false,gsel=null,gopen=false,mopen=false,medit=false;
+let D={},demo=false,store=null,real={},today=REAL_TODAY,sel=today,yr=+sel.slice(0,4),mon=+sel.slice(5,7)-1,ALL=buildYear(yr),pend={},timers={},chain={},view='today',lit=false,gsel=null,gopen=false,mopen=false,medit=false;
+const setSel=s=>{const y=+s.slice(0,4);if(y!==yr){yr=y;ALL=buildYear(yr)}sel=s;mon=+s.slice(5,7)-1};
 const prefs=()=>D.prefs||{habits:[]},habs=()=>prefs().habits||[],day=s=>D['day-'+s]||{},list=p=>Object.keys(D).filter(k=>k.startsWith(p)).map(k=>({id:k,...D[k]})).sort((a,b)=>(a.o||0)-(b.o||0));
 const share=s=>{const d=day(s),n=Object.values(d.h||{}).filter(Boolean).length,t=s===today?habs().length:(d.k||habs().length);return t?Math.min(1,n/t):0},lvl=s=>{const x=share(s);return x>=1?2:x>0?1:0};
 function put(id,data,wait=0){if(data===null)delete D[id];else D[id]=data;if(demo)return;pend[id]=(pend[id]||0)+!timers[id];clearTimeout(timers[id]);timers[id]=setTimeout(()=>{timers[id]=0;chain[id]=(chain[id]||Promise.resolve()).then(()=>flush(id))},wait)}
@@ -4656,9 +4694,9 @@ function flow(E,inn,out,left,month){const box=$('#flow'),w=box.clientWidth||600;
 function run(id){let n=0,i=ALL.indexOf(sel);if(!(day(sel).h||{})[id])i--;for(;i>=0&&(day(ALL[i]).h||{})[id];i--)n++;return n}
 function count(e,to){const from=+e.dataset.v||0;e.dataset.v=to;if(from===to||still){e.textContent=money(to);return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/900);if(+e.dataset.v!==to)return;e.textContent=money(from+(to-from)*(1-(1-p)**4));if(p<1)requestAnimationFrame(f)})(t0)}
 
-const VIEWS={today(){const d=dt(sel),x=day(sel),H=habs(),n=Object.values(x.h||{}).filter(Boolean).length,left=Math.round((new Date(2027,0,1)-new Date().setHours(0,0,0,0))/864e5);
-  html($('#title'),`${W[d.getDay()]} <i>${M[d.getMonth()]} ${d.getDate()}</i>`);
-  $('#sub').textContent=!H.length?'Pick your habits below to switch the city on.':n>=H.length?'All done. Your window is lit.':n?`${n} of ${H.length} lights on`:!demo&&left>0?`2027 starts in ${left} day${left>1?'s':''}. Try it out.`:`${H.length} lights to turn on today`;
+const VIEWS={today(){const d=dt(sel),x=day(sel),H=habs(),n=Object.values(x.h||{}).filter(Boolean).length,dy=d.getFullYear();
+  html($('#title'),`${W[d.getDay()]} <i>${M[d.getMonth()]} ${d.getDate()}${dy!==2027?`, ${dy}`:''}</i>`);
+  $('#sub').textContent=!H.length?'Pick your habits below to switch the city on.':n>=H.length?'All done. Your window is lit.':n?`${n} of ${H.length} lights on`:`${H.length} lights to turn on ${sel===today?'today':'this day'}`;
   html($('#habits'),H.map(h=>`<button class="hab" data-h="${esc(h.id)}"><span class="pane">${ico(h.i)}</span>${esc(h.n)}<small></small></button>`).join(''));
   $$('.hab').forEach(b=>{const on=!!(x.h||{})[b.dataset.h],s=run(b.dataset.h);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('small',b).textContent=s?`${s} day${s>1?'s':''}`:'Start today'});
   if(!H.length&&!$('main').inert)$('#editor').hidden=false;$('#habits').style.marginBottom=$('#editor').hidden?'':'18px';
@@ -4668,41 +4706,50 @@ const VIEWS={today(){const d=dt(sel),x=day(sel),H=habs(),n=Object.values(x.h||{}
   if(!($('#todos').contains(document.activeElement)&&document.activeElement.type==='text'))$('#todos').innerHTML=[0,1,2].map(i=>`<div class="todo"><input class="tick" type="checkbox" id="tk${i}" ${T[i]?.d?'checked':''} aria-label="Done"><input type="text" id="tt${i}" maxlength="60" value="${esc(T[i]?.x)}" placeholder="${['The big one','Then this','And this'][i]}" aria-label="Task ${i+1}"></div>`).join('');
   $('#sleep').value=x.s||0;$('#sleep').style.setProperty('--p',(x.s||0)/12*100+'%');$('#sv').textContent=x.s?x.s+' hours':'';html($('#moods'),MOOD.map(([t,i],k)=>`<button class="pill${x.m===k?' sel':''}" aria-pressed="${x.m===k}" aria-label="${t}" data-m="${k}">${ico(i)}</button>`).join(''));$('#mv').textContent=x.m!=null?MOOD[x.m][0]:'';
   if(document.activeElement!==$('#note'))$('#note').value=x.n||''},
- calendar(){$('#ctitle').textContent=M[mon];$('#csub').textContent=`${[...Array(dim(mon))].filter((_,i)=>lvl(iso(mon,i+1))===2).length} of ${dim(mon)} windows lit`;
+ calendar(){html($('#ctitle'),`${M[mon]} <i>${yr}</i>`);$('#csub').textContent=`${[...Array(dim(mon,yr))].filter((_,i)=>lvl(iso(mon,i+1,yr))===2).length} of ${dim(mon,yr)} windows lit`;
   html($('#months'),M.map((m,i)=>`<button class="pill${i===mon?' sel':''}" data-m="${i}">${m.slice(0,3)}</button>`).join(''));const E=list('event-'),d=dt(sel);
-  html($('#grid'),W.map(w=>`<b>${w.slice(0,3)}</b>`).join('')+'<i></i>'.repeat(new Date(2027,mon,1).getDay())+[...Array(dim(mon))].map((_,i)=>{const s=iso(mon,i+1);return`<button class="day l${lvl(s)}${s===sel?' now':''}" data-d="${s}">${i+1}${E.filter(e=>e.d===s).slice(0,2).map(e=>`<em>${esc(e.x)}</em>`).join('')}</button>`}).join(''));
-  $('#evd').textContent=`${W[d.getDay()]}, ${M[d.getMonth()].slice(0,3)} ${d.getDate()}`;html($('#evs'),E.filter(e=>e.d===sel).map(e=>`<div class="line"><span>${esc(e.x)}</span>${del(e.id,'Delete event')}</div>`).join('')||'<p style="margin-top:4px;color:var(--ink2)">Nothing planned yet</p>')},
+  html($('#grid'),W.map(w=>`<b>${w.slice(0,3)}</b>`).join('')+'<i></i>'.repeat(new Date(yr,mon,1).getDay())+[...Array(dim(mon,yr))].map((_,i)=>{const s=iso(mon,i+1,yr);return`<button class="day l${lvl(s)}${s===sel?' now':''}" data-d="${s}">${i+1}${E.filter(e=>e.d===s).slice(0,2).map(e=>`<em>${esc(e.x)}</em>`).join('')}</button>`}).join(''));
+  $('#evd').textContent=`${W[d.getDay()]}, ${M[d.getMonth()].slice(0,3)} ${d.getDate()}, ${d.getFullYear()}`;html($('#evs'),E.filter(e=>e.d===sel).map(e=>`<div class="line"><span>${esc(e.x)}</span>${del(e.id,'Delete event')}</div>`).join('')||'<p style="margin-top:4px;color:var(--ink2)">Nothing planned yet</p>')},
  goals(){const G=list('goal-');if(!G.some(g=>g.id===gsel))gsel=G[0]?.id||null;const g=D[gsel],n=g?g.s.filter(s=>s.d).length:0,N=g?g.s.length:0,nx=g?g.s.findIndex(s=>!s.d):-1;
   html($('#gtitle'),g?`${esc(g.x)} <i class="pct">${N?Math.round(n/N*100):0}%</i>`:'Goals');$('#gsub').textContent=!g?'Add your first goal and start climbing.':!N?'Break it into small steps. Each one becomes a stair.':n===N?'You made it to the top.':`${n} ${n===1?'step':'steps'} done, ${N-n} to go. Next: ${g.s[nx].x}`;
   html($('#stairs'),g?g.s.map((s,i)=>`<button class="stair${s.d?' done':i===nx?' next':''}" data-g="${gsel}" data-i="${i}" aria-pressed="${!!s.d}"><span class="n">${s.d?ico('ok'):i+1}</span><b>${esc(s.x)}</b>${i===nx?'<small>Next</small>':''}</button>`).join(''):'');
   $('#gf').classList.toggle('only',!G.length);html($('#gcards'),G.length>1?G.map(h=>{const k=h.s.length?h.s.filter(s=>s.d).length/h.s.length:0,c=2*Math.PI*24;return`<button class="glass gcard" data-sel="${h.id}" aria-pressed="${h.id===gsel}"><svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/><circle class="v" cx="28" cy="28" r="24" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-k)}"${k?'':' opacity="0"'}/><text x="28" y="33.500">${Math.round(k*100)}</text></svg><span><b>${esc(h.x)}</b><small>${h.s.filter(s=>s.d).length} of ${h.s.length} steps</small></span></button>`}).join(''):'');
   const st=$('#steps');$('#gedit').hidden=!g||!N;st.hidden=!g||!(gopen||!N||(!window.City&&performance.now()>4000));$('#gedit').textContent=gopen?'Done':'Edit steps';if(st.contains(document.activeElement)&&document.activeElement.type==='text')return;
   html(st,g?`<header><h2>Steps</h2><span>${n} of ${N}</span></header>${g.s.map((s,i)=>`<div class="todo"><input class="tick" type="checkbox" id="st${i}" data-g="${gsel}" data-i="${i}" ${s.d?'checked':''} aria-label="${esc(s.x)}"><span>${esc(s.x)}</span><button class="x" type="button" data-rm="${i}" aria-label="Remove step">${ico('x')}</button></div>`).join('')}<form data-g="${gsel}" class="gs inline"><input class="field" type="text" id="gs" maxlength="48" placeholder="Add a step" aria-label="Add a step"><button class="btn">Add</button></form><button class="pill" type="button" data-x="${gsel}" style="margin-top:12px;width:100%">Delete this goal</button>`:'')},
- money(){const T=D.target||{},manSaves=list('save-'),S=savedTotal(),go=Math.max(0,(T.a||0)-S),wk=Math.max(1,Math.ceil((new Date(2027,11,31)-dt(today))/6048e5));
+ money(){const T=D.target||{},manSaves=list('save-'),S=savedTotal(),go=Math.max(0,(T.a||0)-S),endYr=Math.max(2027,+today.slice(0,4)),wk=Math.max(1,Math.ceil((new Date(endYr,11,31)-dt(today))/6048e5));
   $('#msub').textContent=T.a?go?`${Math.floor(S/T.a*100)}% of the way up`:'You made it to the top.':'Set a goal and ride the elevator up.';$('#mname').textContent=T.x?`Saved for ${T.x}`:'Your savings goal';count($('#msum'),S);
-  html($('#facts'),T.a?go?`<div>${ico('flag')}${money(go)} to go</div><div>${ico('clock')}${money(Math.ceil(go/wk))} a week gets you there by Dec 31</div>`:`<div>${ico('flag')}All ${money(T.a)} saved</div>`:'');
+  html($('#facts'),T.a?go?`<div>${ico('flag')}${money(go)} to go</div><div>${ico('clock')}${money(Math.ceil(go/wk))} a week gets you there by Dec 31, ${endYr}</div>`:`<div>${ico('flag')}All ${money(T.a)} saved</div>`:'');
   html($('#adds'),[20,50,100].map(a=>`<button class="btn" data-a="${a}">+ €${a}</button>`).join('')+(manSaves.length?'<button class="pill" data-a="undo">Undo</button>':'')+(T.a?`<button class="pill" data-a="goal" style="margin-left:auto">Change goal</button>`:''));$('#mt').hidden=!!T.a&&!medit;if(!$('#mt').contains(document.activeElement)){$('#mtn').value=T.x||'';$('#mta').value=T.a||''}
   let E,inn,out,left,mLabel;
+  const fmBar=$('#btFlowMonths');
   if(!demo&&window.BudgetBridge){
     const bs=window.BudgetBridge.getState();
-    const mk=bs.selectedMonthKey||'2027-01';
+    const mk=bs.selectedMonthKey||today.slice(0,7);
     const [yy,mm]=mk.split('-').map(Number);
     mLabel=(M[(mm||1)-1]||M[0])+' '+(yy||'');
+    if(fmBar){
+      const avail=Array.isArray(bs.availableMonths)?bs.availableMonths:[];
+      const pills=avail.map(k=>{const[ky,km]=k.split('-').map(Number);const lbl=(M[(km||1)-1]||'').slice(0,3)+' '+ky;return`<button class="pill${k===mk?' sel':''}" type="button" data-btmon="${esc(k)}">${lbl}</button>`}).join('');
+      fmBar.hidden=false;
+      html(fmBar,`<button class="pill bt-mnav" type="button" data-btstep="-1" aria-label="Previous month">‹</button><span class="bt-mlbl">${mLabel}</span><button class="pill bt-mnav" type="button" data-btstep="1" aria-label="Next month">›</button>${pills}`);
+    }
     inn=parseFloat(bs.monthIncome)||0;
     const btEntries=(bs.monthTxs||[]).map(tx=>({id:tx.id,x:(tx.category||tx.note||'Other'),a:-(parseFloat(tx.amount)||0),d:tx.date,o:tx.createdAt||0,isBt:true,txType:tx.type}));
     out=-btEntries.reduce((s,e)=>s+e.a,0);
     E=inn>0?[{id:'bt-income',x:'Income ('+mLabel+')',a:inn,d:mk+'-01',o:0,isBtIncome:true},...btEntries]:btEntries;
     left=inn-out;
   }else{
+    if(fmBar)fmBar.hidden=true;
     const m=dt(today).getMonth();mLabel=M[m];
     E=list('ent-').filter(e=>+e.d.slice(5,7)-1===m);inn=E.filter(e=>e.a>0).reduce((s,e)=>s+e.a,0);out=-E.filter(e=>e.a<0).reduce((s,e)=>s+e.a,0);left=inn-out;
   }
   $('#kept').textContent=!E.length?`${mLabel}: where does it go?`:left>=0?`You kept ${btMoney(left)} of ${btMoney(inn)}`:`You spent ${btMoney(-left)} more than came in`;$('#mlist').hidden=!E.length;$('#mlist').textContent=mopen?'See the picture':'Edit list';$('#ents').hidden=!mopen;$('#flow').hidden=mopen;
   html($('#ents'),E.slice().reverse().map(e=>`<div class="line"><span>${esc(e.x)}</span><b>${e.a>0?'+':'−'}${btMoney(Math.abs(e.a))}</b>${e.isBtIncome?'':e.isBt?`<button class="x" type="button" data-btdel="${esc(e.id)}" aria-label="Delete">${ico('x')}</button>`:del(e.id,'Delete')}</div>`).join(''));flow(E,inn,out,left,mLabel)},
- year(){const P=ALL.filter(s=>s<=today),L=P.filter(s=>lvl(s)===2).length;let best=0,c=0,cur=0;P.forEach(s=>{c=lvl(s)===2?c+1:0;best=Math.max(best,c)});for(let i=P.length-1;i>=0;i--){if(lvl(P[i])===2)cur++;else if(i<P.length-1)break}
-  $('#s1').textContent=L;$('#s2').textContent=cur;$('#s3').textContent=best;html($('#bars'),habs().map(h=>{const p=P.filter(s=>(day(s).h||{})[h.id]).length/P.length;return`<div class="bar"><span>${esc(h.n)}</span><div class="prog"><i style="transform:scaleX(${p})"></i></div><span>${Math.round(p*100)}%</span></div>`}).join('')||'<p style="color:var(--ink2)">Your habits will show here.</p>');$('#full').textContent=lit?'Back to today':'See the whole city lit'}};
+ year(){html($('#ytitle'),`Your year <i>${yr}</i>`);$('#ysub').textContent=`${ALL.length} windows. One for every day.`;
+  const P=ALL.filter(s=>s<=today),L=P.filter(s=>lvl(s)===2).length;let best=0,c=0,cur=0;P.forEach(s=>{c=lvl(s)===2?c+1:0;best=Math.max(best,c)});for(let i=P.length-1;i>=0;i--){if(lvl(P[i])===2)cur++;else if(i<P.length-1)break}
+  $('#s1').textContent=L;$('#s2').textContent=cur;$('#s3').textContent=best;html($('#bars'),habs().map(h=>{const p=P.length?P.filter(s=>(day(s).h||{})[h.id]).length/P.length:0;return`<div class="bar"><span>${esc(h.n)}</span><div class="prog"><i style="transform:scaleX(${p})"></i></div><span>${Math.round(p*100)}%</span></div>`}).join('')||'<p style="color:var(--ink2)">Your habits will show here.</p>');$('#full').textContent=lit?'Back to today':'See the whole city lit'}};
 function paint(){City(c=>{const T=D.target||{},S=savedTotal(),p=view==='today'?share(sel):view==='year'?(lit?1:.68):view==='calendar'?.5:view==='goals'?.76:.9,g=D[gsel];
- c.state({view,days:ALL.map(lvl),sel:ALL.indexOf(sel),mon,all:lit,time:p,goal:g?{id:gsel,d:g.s.map(s=>!!s.d)}:null,fill:T.a?Math.min(1,S/T.a):0,marks:T.a?[1,2,3,4].map(i=>money(T.a*i/4)):null,here:T.a?money(S):'',top:T.x||''})})}
+ c.state({view,days:ALL.slice(0,365).map(lvl),sel:Math.min(364,Math.max(0,ALL.indexOf(sel))),mon,all:lit,time:p,goal:g?{id:gsel,d:g.s.map(s=>!!s.d)}:null,fill:T.a?Math.min(1,S/T.a):0,marks:T.a?[1,2,3,4].map(i=>money(T.a*i/4)):null,here:T.a?money(S):'',top:T.x||''})})}
 function draw(){VIEWS[view]();paint()}
 function thumb(){const a=$('#tabs a[aria-current]');if(!a)return;const t=$('#thumb');t.style.width=a.offsetWidth+'px';t.style.transform=`translateX(${a.offsetLeft}px)`}
 function go(v){view=VIEWS[v]?v:'today';lit=false;for(const k in VIEWS)$('#v-'+k).hidden=k!==view;$$('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view));thumb();draw();if(view==='money'&&window.BudgetBridge)window.BudgetBridge.onShow();scrollTo(0,0)}
@@ -4725,10 +4772,14 @@ document.addEventListener('click',e=>{if(inBudget(e.target))return;const t=e.tar
  if(b=q('.hab')){const h={...(day(sel).h||{})};h[b.dataset.h]=!h[b.dataset.h];setDay({h});if(h[b.dataset.h])fly($('.pane',b),share(sel)>=1);draw()}
  else if(b=q('#pick .pill')){const H=[...habs()],n=b.dataset.n,i=H.findIndex(h=>h.n===n);if(i>=0)H.splice(i,1);else if(H.length<5)H.push({id:uid(),n,i:b.dataset.i||'star'});put('prefs',{...prefs(),habits:H});draw()}
  else if(q('#edit')){$('#editor').hidden=!$('#editor').hidden;$('#edit').textContent=$('#editor').hidden?'Edit':'Done';draw()}
- else if(q('#prev')||q('#next')){const i=ALL.indexOf(sel)+(q('#next')?1:-1);if(ALL[i]){sel=ALL[i];mon=dt(sel).getMonth();draw()}}
+ else if(q('#prev')||q('#next')){const d=dt(sel);d.setDate(d.getDate()+(q('#next')?1:-1));setSel(toIso(d));draw()}
  else if(q('#wadd')){setDay({w:Math.min(20,(day(sel).w||0)+1)});draw()}else if(q('#wsub')){setDay({w:Math.max(0,(day(sel).w||0)-1)});draw()}
  else if(b=q('#moods .pill')){setDay({m:day(sel).m===+b.dataset.m?null:+b.dataset.m});draw()}
- else if(b=q('#months .pill')){mon=+b.dataset.m;sel=iso(mon,1);draw()}else if(b=q('.day')){sel=b.dataset.d;draw()}else if(q('#evgo'))location.hash='today';
+ else if(b=q('#months .pill')){mon=+b.dataset.m;sel=iso(mon,1,yr);draw()}
+ else if(q('#cprevy')||q('#cnexty')){const ny=yr+(q('#cnexty')?1:-1);setSel(iso(mon,1,ny));draw()}
+ else if(q('#yprev')||q('#ynext')){const ny=yr+(q('#ynext')?1:-1);setSel(iso(0,1,ny));draw()}
+ else if(b=q('[data-btmon]')){window.BudgetBridge?.setSelectedMonth(b.dataset.btmon)}
+ else if(b=q('[data-btstep]')){window.BudgetBridge?.stepMonth(+b.dataset.btstep)}else if(b=q('.day')){sel=b.dataset.d;draw()}else if(q('#evgo'))location.hash='today';
  else if(b=q('[data-btdel]')){if(confirm('Delete this transaction from your Budget Tracker?'))window.BudgetBridge?.deleteTx(b.dataset.btdel).catch(err=>window.btAlert?.('Delete failed: '+err.message))}
  else if(b=q('[data-x]'))drop(b.dataset.x,'Deleted');
  else if(b=q('.stair'))step(b.dataset.g,+b.dataset.i)
@@ -4738,7 +4789,7 @@ document.addEventListener('click',e=>{if(inBudget(e.target))return;const t=e.tar
  else if(b=q('#adds button')){if(b.dataset.a==='goal'){medit=!medit;draw();return}if(b.dataset.a==='undo'){const s=list('save-').pop();if(s)put(s.id,null)}else put('save-'+uid(),{a:+b.dataset.a,o:Date.now(),d:today});draw()}
  else if(q('#full')){lit=!lit;draw()}
  else if(q('#sample')){demo?unsample():sample()}
- else if(!q('.glass,button,input,a'))City(c=>{const i=c.pick(e.clientX,e.clientY);if(i>=0){sel=ALL[i];mon=dt(sel).getMonth();if(view!=='today')location.hash='today';else draw()}})});
+ else if(!q('.glass,button,input,a'))City(c=>{const i=c.pick(e.clientX,e.clientY);if(i>=0&&ALL[i]){setSel(ALL[i]);if(view!=='today')location.hash='today';else draw()}})});
 document.addEventListener('change',e=>{if(inBudget(e.target))return;const t=e.target;if(/^tk\d/.test(t.id))top3();else if(t.dataset.g)step(t.dataset.g,+t.dataset.i)});
 function step(id,i){const g=D[id];put(id,{...g,s:g.s.map((s,k)=>k===i?{...s,d:!s.d}:s)});draw()}
 /* lights burst at the flag when the last stair is done */
@@ -4757,14 +4808,14 @@ document.addEventListener('submit',e=>{if(inBudget(e.target))return;e.preventDef
 
 /* sample year, kept in memory only */
 const T0=today;
-function sample(){real=D;demo=true;D={};today=sel='2027-03-18';mon=2;let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+function sample(){real=D;demo=true;D={};today='2027-03-18';yr=2027;ALL=buildYear(2027);sel='2027-03-18';mon=2;let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
  const H=IDEAS.slice(0,5).map(([n,i],k)=>({id:'h'+k,n,i}));D.prefs={habits:H};const P=ALL.filter(s=>s<today);P.forEach((s,i)=>{const x=rnd(),n=i>P.length-13?5:x<.66?5:x<.9?2+Math.floor(rnd()*3):0,h={};H.forEach((z,k)=>{if((k+i)%5<n)h[z.id]=true});D['day-'+s]={h,k:5,w:5+Math.floor(rnd()*4)}});
  D['day-'+today]={h:{},k:5,w:3,s:7.5,m:0,t:[{x:'Book the dentist'},{x:'Finish the budget'},{x:'Plan the weekend'}]};
  [['Run a 10K',['Buy good shoes','Run 2K','Run 5K without stopping','Pick a race','Race day'],3],['Learn Spanish',['Pick a course','200 words','First conversation','Watch a film','Order dinner'],2],['Launch my side project',['Choose the idea','Name it','Build version one','Ask 5 friends','Open the doors'],4]].forEach(([x,s,n],i)=>D['goal-s'+i]={x,o:i,s:s.map((t,k)=>({x:t,d:k<n}))});
  D.target={x:'Trip to Japan',a:3000};D['save-a']={a:2050,o:1};[['Paycheck',2400],['Rent',-1100],['Groceries',-286],['Eating out',-124],['Transport',-90],['Gym',-35]].forEach(([x,a],i)=>D['ent-s'+i]={x,a,d:'2027-03-0'+(i+1),o:i});
  [['2027-03-06','Mum’s birthday'],['2027-03-12','Dinner with Sam'],['2027-03-20','Spring market'],['2027-03-27','Weekend away']].forEach(([d,x],i)=>D['event-s'+i]={d,x,o:i});
  where('Sample data. Nothing here is saved.');$('#sample').textContent='Back to my planner';$('#editor').hidden=true;$('#edit').textContent='Edit';gopen=mopen=medit=false;go(view)}
-function unsample(){demo=false;D=real;today=sel=T0;mon=dt(sel).getMonth();$('#sample').textContent='See it with sample data';ready();go(view)}
+function unsample(){demo=false;D=real;today=T0;yr=+T0.slice(0,4);ALL=buildYear(yr);sel=T0;mon=+T0.slice(5,7)-1;$('#sample').textContent='See it with sample data';ready();go(view)}
 const ready=()=>where(store?'Synced to your Google account across devices.':'Saved in this browser only.');
 let _plannerUnsub=null,_plannerMigrated=false,_bridgeConnected=false;
 try{D=JSON.parse(localStorage.getItem('plan2027'))||{}}catch{}
@@ -4949,10 +5000,14 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 .reduce((s, t) => s + (typeof t.amount === 'number' ? t.amount : (parseFloat(t.amount) || 0)), 0);
             const cur = (typeof currentCurrency === 'string' && currentCurrency) ? currentCurrency : 'EUR';
             const sym = (typeof currencySymbols === 'object' && currencySymbols[cur]) ? currencySymbols[cur] : '€';
+            const mSet = new Set(Object.keys(incomes || {}).filter(k => /^\d{4}-\d{2}$/.test(k)));
+            txs.forEach(t => { if (t && t.date && t.date.length >= 7) { const mk = t.date.slice(0, 7); if (/^\d{4}-\d{2}$/.test(mk)) mSet.add(mk); } });
+            const availableMonths = Array.from(mSet).sort();
             return {
                 currency: cur,
                 currencySymbol: sym,
                 selectedMonthKey: mKey,
+                availableMonths,
                 monthlyIncomes: incomes,
                 monthIncome: parseFloat(incomes[mKey]) || 0,
                 transactions: txs,
@@ -5099,6 +5154,17 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                     try { if (expenseTrendChart) expenseTrendChart.resize(); } catch (e) {}
                     try { fitTables(); } catch (e) {}
                 }, 60);
+            },
+            setSelectedMonth(mk) {
+                if (!/^\d{4}-\d{2}$/.test(String(mk || ''))) return;
+                selectedMonthKey = mk;
+                const mInput = document.getElementById('selectedMonthInput');
+                if (mInput) mInput.value = mk;
+                updateIncomeForMonth();
+                updateDashboard();
+            },
+            stepMonth(delta) {
+                if (typeof window.stepMonth === 'function') window.stepMonth(delta);
             },
             signOut() {
                 if (auth) return signOut(auth);
@@ -5553,7 +5619,9 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
             btAlert(`Monthly income registered for ${selectedMonthKey}!`);
         });
 
+        let _btInitialMonthPicked = false;
         function listenToTransactions() {
+            _btInitialMonthPicked = false;
             const txRef = collection(db, "users", currentUser.uid, "transactions");
             unsubscribeTxs = onSnapshot(txRef, (snapshot) => {
                 transactions = [];
@@ -5561,17 +5629,23 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                     transactions.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
-                // Auto-switch to most recent transaction month if current view has no data but other months do
-                const curMonthTxs = transactions.filter(t => t.date && t.date.startsWith(selectedMonthKey));
-                if (curMonthTxs.length === 0 && transactions.length > 0) {
-                    const sortedDates = transactions.map(t => t.date).filter(Boolean).sort();
-                    if (sortedDates.length > 0) {
-                        const latestTxMonth = sortedDates[sortedDates.length - 1].slice(0, 7);
-                        if (latestTxMonth && latestTxMonth !== selectedMonthKey) {
-                            selectedMonthKey = latestTxMonth;
-                            const mInput = document.getElementById('selectedMonthInput');
-                            if (mInput) mInput.value = selectedMonthKey;
-                            updateIncomeForMonth();
+                // On initial load only, jump to the most recent month with transactions or income if active month is empty
+                if (!_btInitialMonthPicked) {
+                    _btInitialMonthPicked = true;
+                    const incomes = (userDataCache && userDataCache.monthlyIncomes) ? userDataCache.monthlyIncomes : {};
+                    const curHasData = transactions.some(t => t.date && t.date.startsWith(selectedMonthKey)) || (parseFloat(incomes[selectedMonthKey]) > 0);
+                    if (!curHasData) {
+                        const mSet = new Set(Object.keys(incomes).filter(k => parseFloat(incomes[k]) > 0));
+                        transactions.forEach(t => { if (t.date && t.date.length >= 7) mSet.add(t.date.slice(0, 7)); });
+                        const sortedMonths = Array.from(mSet).sort();
+                        if (sortedMonths.length > 0) {
+                            const latestMonth = sortedMonths[sortedMonths.length - 1];
+                            if (latestMonth && latestMonth !== selectedMonthKey) {
+                                selectedMonthKey = latestMonth;
+                                const mInput = document.getElementById('selectedMonthInput');
+                                if (mInput) mInput.value = selectedMonthKey;
+                                updateIncomeForMonth();
+                            }
                         }
                     }
                 }
