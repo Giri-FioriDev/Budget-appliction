@@ -2679,7 +2679,8 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
     border-radius: 16px;
 }
 #v-money .head > div:first-child { flex: 0 1 auto; }
-#v-money .head h1 i { font-size: clamp(24px, 2.8vw, 38px); vertical-align: middle; margin-left: 6px; }
+#v-money .head h1 i { display: block; font-size: clamp(20px, 2vw, 28px); line-height: 1.25; margin: 4px 0 0; letter-spacing: -0.02em; }
+#labels .goal-tag { max-width: min(260px, 60vw); text-align: center; white-space: normal; line-height: 1.2; }
 #budget-tracker-root .header-actions {
     display: flex;
     align-items: center;
@@ -3091,6 +3092,11 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 #budget-tracker-root .heatmap-day:hover {
     border-color: rgba(255,255,255,.55);
 }
+#budget-tracker-root .heatmap-cell.selected-day {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    z-index: 2;
+}
 
 /* Frosted Modals (body-root) */
 #importModal.modal-overlay,
@@ -3187,9 +3193,12 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 /* Temporary foreground building interaction mode (Today tab only) */
 #sky{touch-action:manipulation}
 #v-today .head,#v-today .dock,#v-today .more,#foot{transition:opacity .38s var(--out),transform .42s var(--out)}
-body.city-focus #sky{z-index:3;cursor:default}
+body.city-focus #sky{z-index:3;cursor:grab;touch-action:none}
+body.city-focus #sky.dragging{cursor:grabbing}
 body.city-focus #sky.on-win{cursor:pointer}
 body.city-focus #labels{z-index:4}
+body.city-focus #labels .city-mlbl{pointer-events:auto;cursor:pointer;padding:4px 8px;border-radius:10px;transition:background .2s,opacity .35s}
+body.city-focus #labels .city-mlbl:hover{background:rgba(255,255,255,.18)}
 body.city-focus #v-today .head,
 body.city-focus #v-today .dock,
 body.city-focus #v-today .more,
@@ -3306,7 +3315,41 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
 .ring{width:56px;height:56px;flex:none}.ring circle{fill:none;stroke-width:6;stroke:rgba(255,255,255,.2)}.ring .v{stroke:var(--gold);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .8s var(--out)}.ring text{fill:#fff;font-size:16px;font-weight:600;text-anchor:middle;letter-spacing:-.03em}
 #gf{margin:0 0 0 auto;align-items:center;flex:0 1 290px}#gf.only{margin:0 auto 36vh;flex-basis:480px}
 #steps{position:absolute;right:max(3.300vw,16px);top:88px;width:min(400px,calc(100% - 32px));z-index:3}
-@media(max-width:900px){#v-goals .view{min-height:0}#stairs{position:absolute;height:100vh;height:100dvh;inset:0 0 auto}.gspace{height:39vh}.gcards{overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(3.300vw,16px));padding:0 max(3.300vw,16px)}.gcard{flex:none}#steps{position:relative;right:auto;top:auto;width:auto;display:block!important;margin-top:16px}#gedit{display:none}#gf{flex:none;width:100%;margin-top:16px}.stair b,.stair small{display:none}.stair .n{width:36px;height:36px;font-size:16px}.gdock{flex-wrap:wrap}}
+@media(max-width:900px){
+  #v-goals{overflow-x:clip}
+  #v-goals .view{min-height:0;padding-left:16px;padding-right:16px;padding-bottom:28px}
+  #v-goals .head{gap:6px 12px;align-items:flex-start}
+  #v-goals .head h1{font-size:clamp(30px,8vw,42px);line-height:1.1;word-break:break-word}
+  #v-goals .pct{font-size:clamp(28px,7.5vw,40px)}
+  #v-goals .head p{font-size:15px;margin-top:6px;line-height:1.4}
+  #stairs{position:absolute;height:min(46vh,360px);inset:0 0 auto;overflow:hidden}
+  .gspace{height:clamp(190px,30vh,280px);flex:none}
+  .gdock{flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%}
+  .gcards{display:grid;grid-template-columns:1fr;gap:10px;width:100%;margin:0;padding:0;overflow:visible}
+  .gcard{width:100%;min-width:0;padding:12px 16px;border-radius:22px;gap:12px}
+  .gcard span{min-width:0;flex:1}
+  .gcard b{font-size:16px;overflow-wrap:anywhere}
+  .gcard small{font-size:13px}
+  .ring{width:48px;height:48px}
+  #gf,#gf.only{flex:none;width:100%;max-width:100%;margin:4px 0 0!important;flex-basis:auto!important;gap:8px}
+  #gf .field{min-width:0;flex:1}
+  #gf .btn{flex:none;padding:0 18px}
+  #steps{position:relative;right:auto;top:auto;width:100%;max-width:100%;display:block!important;margin-top:14px;padding:18px 16px}
+  #steps .todo span{overflow-wrap:anywhere;min-width:0}
+  #steps .gs{gap:8px}
+  #steps .gs .field{min-width:0;flex:1}
+  #gedit{display:none}
+  .stair b,.stair small{display:none}
+  .stair .n{width:34px;height:34px;font-size:15px}
+}
+@media(min-width:600px) and (max-width:900px){
+  .gcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+  #v-goals .view{padding-left:12px;padding-right:12px}
+  .gcard{padding:10px 12px}
+  #steps{padding:14px 12px}
+}
 @media(min-width:901px){.gspace{flex:1}}
 </style>
 <section id="v-goals" hidden><div id="stairs"></div><div class="view"><div class="head" style="position:relative;z-index:2"><div><h1 id="gtitle"></h1><p id="gsub"></p></div><button class="pill" id="gedit" style="margin-bottom:6px">Edit steps</button></div><div class="gspace"></div>
@@ -3330,7 +3373,7 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
 #mt{display:grid;grid-template-columns:minmax(0,1.200fr) minmax(0,1fr) auto;gap:8px;margin-top:18px}
 @media(max-width:620px){#mf,#mt{grid-template-columns:1fr 1fr}.save{grid-template-columns:1fr}.fin span{font-size:14px}.fin b{font-size:20px}.cat{gap:9px}.cat.left b{font-size:23px}}
 </style>
-<section id="v-money" hidden><div class="view"><div class="side" style="grid-template-columns:minmax(0,.72fr) minmax(0,1fr);flex:0 0 auto"><div class="head" style="align-self:start"><div><h1 id="mtitle">Money</h1><p id="msub"></p></div><div class="step"><button class="pill" id="mprev" aria-label="Previous month"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="mnext" aria-label="Next month"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div class="mright">
+<section id="v-money" hidden><div class="view"><div class="side" style="grid-template-columns:minmax(0,.72fr) minmax(0,1fr);flex:0 0 auto"><div class="head" style="align-self:start"><div><h1 id="mtitle">Money</h1><p id="msub"></p></div><div class="step"><button class="pill" id="mprev" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="mnext" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div class="mright">
   <div class="glass card rise" style="padding:22px 28px"><div class="save"><div><p style="font-weight:500;font-size:17px;color:var(--ink2)" id="mname"></p><div class="num big" id="msum">€0</div></div><div class="facts" id="facts"></div></div><div class="adds" id="adds" style="margin-top:14px"></div><form id="mt"><input class="field" id="mtn" maxlength="32" placeholder="Saving for" aria-label="Saving for"><input class="field" id="mta" inputmode="decimal" placeholder="Amount you need" aria-label="Target amount"><button class="btn">Save goal</button></form></div>
   <div class="glass card rise" style="padding:22px 28px"><header style="margin-bottom:10px"><h2 id="kept" style="font-size:25px;letter-spacing:-.03em"></h2><button class="pill" id="mlist">Edit list</button></header><div class="bt-flow-months" id="btFlowMonths"></div><div class="flow" id="flow"></div><div id="ents" hidden></div><form id="mf"><input class="field" id="ml" maxlength="40" placeholder="What for" aria-label="What for"><input class="field" id="ma" inputmode="decimal" placeholder="Amount" aria-label="Amount"><button class="btn" value="out">Money out</button><button class="pill" value="in">Money in</button></form></div></div></div>
 <div id="budget-tracker-root">
@@ -4680,7 +4723,7 @@ const IDEAS=[['Walk 20 minutes','walk'],['Read 10 pages','book'],['Cook at home'
 
 /* data: one document per thing, so nothing gets overwritten */
 let D={},demo=false,store=null,real={},today=REAL_TODAY,sel=today,yr=+sel.slice(0,4),mon=+sel.slice(5,7)-1,ALL=buildYear(yr),pend={},timers={},chain={},view='today',lit=false,focusCity=false,focusT=0,gsel=null,gopen=false,mopen=false,medit=false;
-const setSel=s=>{const y=+s.slice(0,4);if(y!==yr){yr=y;ALL=buildYear(yr)}sel=s;mon=+s.slice(5,7)-1};
+const setSel=(s,fromBridge=false)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||'')))return;const y=+s.slice(0,4);if(y!==yr){yr=y;ALL=buildYear(yr)}sel=s;mon=+s.slice(5,7)-1;if(!fromBridge&&!demo)window.BudgetBridge?.setSelectedDate?.(sel)};
 const prefs=()=>D.prefs||{habits:[]},habs=()=>prefs().habits||[],day=s=>D['day-'+s]||{},list=p=>Object.keys(D).filter(k=>k.startsWith(p)).map(k=>({id:k,...D[k]})).sort((a,b)=>(a.o||0)-(b.o||0));
 const share=s=>{const d=day(s),n=Object.values(d.h||{}).filter(Boolean).length,t=s===today?habs().length:(d.k||habs().length);return t?Math.min(1,n/t):0},lvl=s=>{const x=share(s);return x>=1?2:x>0?1:0};
 function put(id,data,wait=0){if(data===null)delete D[id];else D[id]=data;if(demo)return;pend[id]=(pend[id]||0)+!timers[id];clearTimeout(timers[id]);timers[id]=setTimeout(()=>{timers[id]=0;chain[id]=(chain[id]||Promise.resolve()).then(()=>flush(id))},wait)}
@@ -4734,7 +4777,7 @@ const VIEWS={today(){const d=dt(sel),x=day(sel),H=habs(),n=Object.values(x.h||{}
     const mk=bs.selectedMonthKey||today.slice(0,7);
     const [yy,mm]=mk.split('-').map(Number);
     mLabel=(M[(mm||1)-1]||M[0])+' '+(yy||'');
-    html($('#mtitle'),`Money <i>${mLabel}</i>`);
+    const sd=dt(sel);html($('#mtitle'),`Money <i>${M[sd.getMonth()]} ${sd.getDate()}, ${sd.getFullYear()}</i>`);
     if(fmBar){
       const avail=Array.isArray(bs.availableMonths)?bs.availableMonths:[];
       if(avail.length>1){
@@ -4752,8 +4795,8 @@ const VIEWS={today(){const d=dt(sel),x=day(sel),H=habs(),n=Object.values(x.h||{}
     left=inn-out;
   }else{
     if(fmBar)fmBar.hidden=true;
-    const m=dt(today).getMonth();mLabel=M[m];
-    html($('#mtitle'),`Money <i>${mLabel}</i>`);
+    const m=dt(sel).getMonth();mLabel=M[m];
+    const sd=dt(sel);html($('#mtitle'),`Money <i>${M[sd.getMonth()]} ${sd.getDate()}, ${sd.getFullYear()}</i>`);
     E=list('ent-').filter(e=>+e.d.slice(5,7)-1===m);inn=E.filter(e=>e.a>0).reduce((s,e)=>s+e.a,0);out=-E.filter(e=>e.a<0).reduce((s,e)=>s+e.a,0);left=inn-out;
   }
   $('#kept').textContent=!E.length?`${mLabel}: where does it go?`:left>=0?`You kept ${btMoney(left)} of ${btMoney(inn)}`:`You spent ${btMoney(-left)} more than came in`;$('#mlist').hidden=!E.length;$('#mlist').textContent=mopen?'See the picture':'Edit list';$('#ents').hidden=!mopen;$('#flow').hidden=mopen;
@@ -4787,14 +4830,14 @@ document.addEventListener('click',e=>{if(inBudget(e.target))return;const t=e.tar
  else if(b=q('#pick .pill')){const H=[...habs()],n=b.dataset.n,i=H.findIndex(h=>h.n===n);if(i>=0)H.splice(i,1);else if(H.length<5)H.push({id:uid(),n,i:b.dataset.i||'star'});put('prefs',{...prefs(),habits:H});draw()}
  else if(q('#edit')){$('#editor').hidden=!$('#editor').hidden;$('#edit').textContent=$('#editor').hidden?'Edit':'Done';draw()}
  else if(q('#prev')||q('#next')){const d=dt(sel);d.setDate(d.getDate()+(q('#next')?1:-1));setSel(toIso(d));draw()}
- else if(q('#mprev')||q('#mnext')){if(!demo&&window.BudgetBridge)window.BudgetBridge.stepMonth(q('#mnext')?1:-1);else{const d=dt(today);d.setMonth(d.getMonth()+(q('#mnext')?1:-1));today=toIso(d);setSel(today);draw()}}
+ else if(q('#mprev')||q('#mnext')){const d=dt(sel);d.setDate(d.getDate()+(q('#mnext')?1:-1));setSel(toIso(d));draw()}
  else if(q('#wadd')){setDay({w:Math.min(20,(day(sel).w||0)+1)});draw()}else if(q('#wsub')){setDay({w:Math.max(0,(day(sel).w||0)-1)});draw()}
  else if(b=q('#moods .pill')){setDay({m:day(sel).m===+b.dataset.m?null:+b.dataset.m});draw()}
- else if(b=q('#months .pill')){mon=+b.dataset.m;sel=iso(mon,1,yr);draw()}
+ else if(b=q('#months .pill')){mon=+b.dataset.m;setSel(iso(mon,1,yr));draw()}
  else if(q('#cprevy')||q('#cnexty')){const ny=yr+(q('#cnexty')?1:-1);setSel(iso(mon,1,ny));draw()}
  else if(q('#yprev')||q('#ynext')){const ny=yr+(q('#ynext')?1:-1);setSel(iso(0,1,ny));draw()}
- else if(b=q('[data-btmon]')){window.BudgetBridge?.setSelectedMonth(b.dataset.btmon)}
- else if(b=q('[data-btstep]')){window.BudgetBridge?.stepMonth(+b.dataset.btstep)}else if(b=q('.day')){sel=b.dataset.d;draw()}else if(q('#evgo'))location.hash='today';
+ else if(b=q('[data-btmon]')){const mk=b.dataset.btmon;if(/^\d{4}-\d{2}$/.test(mk)){const[ky,km]=mk.split('-').map(Number);const curD=+sel.slice(8,10)||1;const clamped=Math.min(curD,new Date(ky,km,0).getDate());setSel(`${mk}-${pad(clamped)}`);draw()}}
+ else if(b=q('[data-btstep]')){window.BudgetBridge?.stepMonth(+b.dataset.btstep)}else if(b=q('.day')){setSel(b.dataset.d);draw()}else if(q('#evgo'))location.hash='today';
  else if(b=q('[data-btdel]')){if(confirm('Delete this transaction from your Budget Tracker?'))window.BudgetBridge?.deleteTx(b.dataset.btdel).catch(err=>window.btAlert?.('Delete failed: '+err.message))}
  else if(b=q('[data-x]'))drop(b.dataset.x,'Deleted');
  else if(b=q('.stair'))step(b.dataset.g,+b.dataset.i)
@@ -4805,6 +4848,7 @@ document.addEventListener('click',e=>{if(inBudget(e.target))return;const t=e.tar
  else if(q('#full')){lit=!lit;draw()}
  else if(q('#sample')){demo?unsample():sample()}
  else if(!q('.glass,button,input,a,textarea,select,label')){
+   if(window.__cityJustDragged&&Date.now()-window.__cityJustDragged<220)return;
    if(view==='today'){
      if(!focusCity){setCityFocus(true)}
      else{City(c=>{const i=c.pick(e.clientX,e.clientY);if(i>=0&&ALL[i]){c.flash(i,1);setSel(ALL[i]);draw();clearTimeout(focusT);focusT=setTimeout(()=>setCityFocus(false),260)}else{setCityFocus(false)}})}
@@ -4845,7 +4889,9 @@ where('Opening your planner…');go(location.hash.slice(1)||'today');
 function connectBridge(){
   if(_bridgeConnected||!window.BudgetBridge)return;
   _bridgeConnected=true;
+  window.addEventListener('bt-day-change',ev=>{const ds=ev.detail;if(!demo&&/^\d{4}-\d{2}-\d{2}$/.test(String(ds||''))&&ds!==sel){setSel(ds,true);draw()}});
   window.BudgetBridge.subscribe(()=>{if(!demo&&(view==='money'||window.City))draw()});
+  if(!demo&&sel)window.BudgetBridge.setSelectedDate?.(sel,{auto:true});
   window.BudgetBridge.onAuthChange(async(authInfo)=>{
     if(_plannerUnsub){_plannerUnsub();_plannerUnsub=null}
     if(!authInfo){store=null;_plannerMigrated=false;if(!demo)D={};ready();return}
@@ -4949,21 +4995,22 @@ const orb=new T.Mesh(new T.PlaneGeometry(10,10),halo);orb.renderOrder=8;const po
 const EX=-130,EH=16,em=gmat(EH),lift=new T.Group();world.add(lift);{const sh=box(lift,6.400,EH,5,EX,0,0,em,.7);sh.renderOrder=2;const c=gmat(3);c.uniforms.uLit.value=1;const cab=box(lift,2.700,2.500,2.600,EX,0,.3,c,.4);cab.renderOrder=1;lift.cab=cab;const rm=new T.MeshBasicMaterial({color:col('#dfe8ff'),transparent:true,opacity:.75});[-1,1].forEach(s=>{const e=new T.Mesh(new T.BoxGeometry(.05,EH-1,.05),rm);e.position.set(EX+s*1.700,EH/2,1.700);lift.add(e);solo.push(e)});const cb=new T.Mesh(new T.BoxGeometry(.06,1,.06),rm);lift.cb=cb;lift.add(cb);solo.push(cb);
  const hm=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,vertexShader:`varying vec2 q;varying vec3 vW;void main(){q=(uv-.5)*2.;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec2 q;varying vec3 vW;void main(){float g=pow(max(0.,1.-length(q)),2.2);if(vW.y<0.)g*=.3;gl_FragColor=vec4(vec3(1.,.72,.38)*g*.5,1.);}`});const hl=new T.Mesh(new T.PlaneGeometry(13,13),hm);hl.renderOrder=6;lift.hl=hl;lift.add(hl);lift.hm=hm}
 /* labels */
-const L=NAMES.map(n=>{const s=document.createElement('span');s.textContent=n;lab.append(s);return s}),tag=document.createElement('span');tag.className='tag';lab.append(tag);
-const mk=c=>{const s=document.createElement('span');s.className=c;lab.append(s);return s},EL=[1,2,3,4].map(()=>mk('')),here=mk('tag'),goalTag=mk('');goalTag.style.fontSize='19px';
+const L=NAMES.map((n,idx)=>{const s=document.createElement('span');s.textContent=n;s.className='city-mlbl';s.dataset.m=idx;s.addEventListener('click',e=>{if(!S.focus)return;e.stopPropagation();window.City?.focusMonth?.(idx)});lab.append(s);return s}),tag=document.createElement('span');tag.className='tag';lab.append(tag);
+const mk=c=>{const s=document.createElement('span');s.className=c;lab.append(s);return s},EL=[1,2,3,4].map(()=>mk('')),here=mk('tag'),goalTag=mk('goal-tag');goalTag.style.fontSize='18px';
 /* a glass floor at every quarter */
 [1,2,3,4].forEach(i=>{const m=gmat(1);m.uniforms.uGhost.value=.25;const f=box(lift,5.900,.16,4.500,EX,.5+i/4*(EH-4)-.1,0,m,.07);f.renderOrder=0;solo.push(f)});
 /* state, camera and springs */
-let S={view:'today',focus:false,days:new Array(365).fill(0),sel:0,mon:0,all:false,time:0,goal:null,fill:0},Wd=1,Ht=1,first=true,last=0,busy=0,raf=0,tn=0,nt=0,mx=0,mxT=0,hov=-1;
+let S={view:'today',focus:false,days:new Array(365).fill(0),sel:0,mon:0,all:false,time:0,goal:null,fill:0},Wd=1,Ht=1,first=true,last=0,busy=0,raf=0,tn=0,nt=0,mx=0,mxT=0,hov=-1,panX=0,panT=0,drag=null;
 const cur=new Float32Array(N),delay=new Float32Array(N),pulse=new Float32Array(N),C={},C0={},C1={};let ct=1;
 const half=(d,f)=>Math.tan(f*Math.PI/360)*d,P=()=>Wd/Ht;
 function shot(){const a=P(),F=26,k=half(1,F),nar=a<1.050,m=tw[S.view==='calendar'?S.mon:mOf(S.sel)];
  switch(S.view){case'calendar':{const h=a<.95?40:28;return{x:m.x,y:m.h/2-.4,z:m.z,nx:a<.95?0:-.6,ny:a<.95?.33:-.2,d:h/2/k,yaw:a<.95?.12:.34,pit:.05,f:F}}
- case'goals':{const n=a<.95,h=n?26/a:29;return{x:GX,y:0,z:0,nx:0,ny:n?.06:-.545,d:h/2/k,yaw:-.17,pit:.1,f:F}}
+ case'goals':{const n=a<.95,h=n?Math.max(30,26/a):29;return{x:GX,y:n?2:0,z:0,nx:0,ny:n?.22:-.545,d:h/2/k,yaw:-.17,pit:.1,f:F}}
  case'money':{const h=a<.95?48:25;return{x:EX,y:EH/2,z:0,nx:a<.62?.17:a<.95?.1:-.5,ny:a<.95?.36:-.16,d:h/2/k,yaw:a<.95?.2:.42,pit:.06,f:F}}
  case'year':{const w=nar?Math.max(34,46*a):span+13;return{x:nar?Math.max(-span/2+w/2-3,Math.min(span/2-w/2+3,m.x)):0,y:0,z:0,nx:0,ny:nar?-.04:-.2,d:w/2/(k*a),yaw:nar?.1:.2,pit:.13,f:F}}
- default:{if(S.focus){const w=nar?Math.max(18,28*a):span+3;return{x:nar?Math.max(-span/2+w/2-1,Math.min(span/2-w/2+1,m.x)):0,y:m.h*.42*(nar?1:.55),z:nar?m.z:0,nx:0,ny:0,d:w/2/(k*a)*(nar?1:.92),yaw:0,pit:.04,f:F}}const w=nar?Math.max(28,44*a):span+7;return{x:nar?Math.max(-span/2+w/2-2,Math.min(span/2-w/2+2,m.x)):0,y:0,z:0,nx:0,ny:nar?(a<.62?-.02:-.11):-.2,d:w/2/(k*a),yaw:0,pit:.055,f:F}}}}
+ default:{if(S.focus){const b=focusBounds();return{x:Math.max(b.minX,Math.min(b.maxX,panT)),y:m.h*.42*(b.nar?1:.55),z:0,nx:0,ny:0,d:b.d,yaw:0,pit:.04,f:F}}const w=nar?Math.max(28,44*a):span+10;return{x:nar?Math.max(-span/2+w/2-2,Math.min(span/2-w/2+2,m.x)):0,y:0,z:0,nx:0,ny:nar?(a<.62?-.02:-.11):-.2,d:w/2/(k*a),yaw:0,pit:.055,f:F}}}}
 const mOf=i=>{let m=0;while(i>=DIM[m]){i-=DIM[m];m++}return m};
+function focusBounds(){const a=P(),F=26,k=half(1,F),nar=a<1.050;const w=nar?Math.max(20,30*a):span+9;const d=w/2/(k*a);const halfVis=half(d,F)*a;const leftEdge=tw[0].x-tw[0].w/2-2.2;const rightEdge=tw[tw.length-1].x+tw[tw.length-1].w/2+2.2;const canPan=(leftEdge+halfVis)<(rightEdge-halfVis);return{w,d,halfVis,nar,minX:canPan?leftEdge+halfVis:0,maxX:canPan?rightEdge-halfVis:0}}
 function aim(){const y=C.yaw+mx*.035,p=C.pit;cam.position.set(C.x+Math.sin(y)*Math.cos(p)*C.d,C.y+Math.sin(p)*C.d,C.z+Math.cos(y)*Math.cos(p)*C.d);cam.lookAt(C.x,C.y,C.z);cam.fov=C.f;cam.aspect=P();cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]=-C.nx;cam.projectionMatrix.elements[9]=-C.ny;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.updateMatrixWorld()}
 const q=v3(),px=(x,y,z)=>{q.set(x,y,z).project(cam);return[(q.x+1)/2*Wd,(1-q.y)/2*Ht]};
 function place(e,x,y,o=1){e.style.opacity=o;e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`}
@@ -4973,12 +5020,13 @@ function syncStairs(){const G=S.goal,nar=P()<.95,key=G&&G.d.length?G.id+':'+G.d.
  if(key!==St.key||(S.view==='goals'&&St.pv!=='goals')){const fresh=key!==St.key;St.key=key;St.born=S.view==='goals'&&!first&&!still?0:9999;if(fresh){stg.clear();St.s=[];if(key){const N=G.d.length,cw=Math.min(nar?5.400:8.400,(nar?23:42.500)/N),rise=Math.min(2.100,(nar?8:9.200)/N);St.cw=cw;for(let i=0;i<N;i++){const h=(nar?2.600:3.700)+i*rise,m=gmat(h),x=(i-(N-1)/2)*cw;m.uniforms.uWarm.value=.72;const b=box(stg,cw-.22,h,5,x,0,0,m,.34);b.renderOrder=N-i;St.s.push({b,m,h,x,k:G.d[i]?1:0})}stg.add(pole,flag,orb)}}St.at=at;St.h=null;St.p=key?topOf(at):null}
  else if(at!==St.at&&key){St.h={a:St.p.clone(),b:topOf(at),t:-260,end:at===St.s.length-1&&G.d.every(Boolean)};St.at=at}St.pv=S.view;St.on=G?G.d:[]}
 function dLbl(i){const m=mOf(i);return NAMES[m]+' '+(i-DIM.slice(0,m).reduce((a,b)=>a+b,0)+1)}
-function state(s){const pv=S.view,pf=S.focus,pm=S.mon,pa=S.all,ps=S.sel;S=s;if(!S.focus)hov=-1;for(let i=0;i<N;i++)delay[i]=S.all&&!pa?i*3.400+80:0;syncStairs();Object.assign(C0,C);Object.assign(C1,shot());if(first||still){Object.assign(C,C1);ct=1}else if(pv!==S.view||pf!==S.focus||(S.view==='calendar'&&pm!==S.mon)||(P()<1.050&&mOf(ps)!==mOf(S.sel)))ct=0;tag.textContent=S.view==='today'?dLbl(hov>=0&&S.focus?hov:S.sel):'';(S.marks||[]).forEach((m,i)=>EL[i].textContent=m);here.textContent=S.here?S.here+' saved':'';goalTag.textContent=S.top;kick(2600)}
+function state(s){const pv=S.view,pf=S.focus,pm=S.mon,pa=S.all,ps=S.sel;S=s;if(!S.focus){hov=-1;drag=null}else if(!pf){const b=focusBounds(),tm=tw[mOf(S.sel)];panT=panX=b.nar?Math.max(b.minX,Math.min(b.maxX,tm.x)):0}for(let i=0;i<N;i++)delay[i]=S.all&&!pa?i*3.400+80:0;syncStairs();Object.assign(C0,C);Object.assign(C1,shot());if(first||still){Object.assign(C,C1);ct=1}else if(pv!==S.view||pf!==S.focus||(S.view==='calendar'&&pm!==S.mon)||(P()<1.050&&mOf(ps)!==mOf(S.sel))){ct=0;if(S.focus&&mOf(ps)!==mOf(S.sel)){const b=focusBounds();panT=Math.max(b.minX,Math.min(b.maxX,tw[mOf(S.sel)].x));C1.x=panT}}tag.textContent=S.view==='today'?dLbl(hov>=0&&S.focus?hov:S.sel):'';(S.marks||[]).forEach((m,i)=>EL[i].textContent=m);here.textContent=S.here?S.here+' saved':'';goalTag.textContent=S.top;kick(2600)}
 let until=0;function kick(ms){until=Math.max(until,performance.now()+ms);if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
 const GOLD=col('#ffc25e'),WHITE=col('#ffffff'),L3v=(c,t,k)=>{c.r+=(t.r-c.r)*k;c.g+=(t.g-c.g)*k;c.b+=(t.b-c.b)*k};
 const L3=(o,a,b,k)=>o.set(a.r+(b.r-a.r)*k,a.g+(b.g-a.g)*k,a.b+(b.b-a.b)*k);
 function loop(t){raf=0;const dt=Math.min(50,Math.max(0,t-last));last=t;const s=dt/1000,k1=still||first?1:1-Math.exp(-s*4.200),k2=still||first?1:1-Math.exp(-s*9);
- if(ct<1){ct=Math.min(1,ct+dt/1250);const e=eio(ct);for(const k in C1)C[k]=C0[k]+(C1[k]-C0[k])*e}
+ if(ct<1){ct=Math.min(1,ct+dt/1250);const e=eio(ct);for(const k in C1)C[k]=C0[k]+(C1[k]-C0[k])*e;if(S.focus&&drag)panX=C.x}
+ if(S.focus&&ct>=1){const b=focusBounds();panT=Math.max(b.minX,Math.min(b.maxX,panT));if(Math.abs(panT-panX)>.005){panX+=(panT-panX)*(still?1:1-Math.exp(-s*11));mv=1}else panX=panT;C.x=panX;C1.x=panT}
  tn+=(S.time-tn)*k1;mx+=(mxT-mx)*k1;U.uT.value+=s;const g=Math.min(1,tn*1.750),n=T.MathUtils.smoothstep(tn,.55,.97);['uTop','uMid','uHor','uBody','uRim'].forEach((u,i)=>{const o=U[u].value;L3(o,SKY[0][i],SKY[1][i],T.MathUtils.smoothstep(g,0,1));const b=SKY[2][i];o.x+=(b.r-o.x)*n;o.y+=(b.g-o.y)*n;o.z+=(b.b-o.z)*n});U.uNight.value=n;
  const sy=.36-tn*.52;U.uSun.value.set(.245,sy*.5,-1).normalize();U.uMoon.value.set(.245,-.14+n*.272,-1).normalize();
  let mv=0;const share=new Array(12).fill(0);for(let i=0,m=0,c=0;i<N;i++){let to=S.all?1:S.days[i]===2?1:S.days[i]===1?.5:0;if(delay[i]>0){delay[i]-=dt;to=cur[i]}cur[i]+=(to-cur[i])*k2;pulse[i]*=Math.exp(-s*3.600);if(Math.abs(to-cur[i])>.004||pulse[i]>.004||delay[i]>0)mv=1;aS[i*4]=cur[i];aS[i*4+1]+=(((i===S.sel||(S.focus&&i===hov))&&(S.view==='today'||S.view==='calendar')&&!S.all?1:0)-aS[i*4+1])*k2;aS[i*4+3]=pulse[i];share[m]+=cur[i];if(++c===DIM[m]){m++;c=0}}sA.needsUpdate=true;
@@ -4989,12 +5037,18 @@ function loop(t){raf=0;const dt=Math.min(50,Math.max(0,t-last));last=t;const s=d
  nt+=(S.fill-nt)*(still||first?1:1-Math.exp(-s*3));if(Math.abs(S.fill-nt)>.0005)mv=1;const cy=.5+nt*(EH-4);lift.cab.position.y=cy+1.250;lift.cb.position.set(EX,(cy+2.500+EH)/2,.3);lift.cb.scale.y=Math.max(.01,EH-cy-2.500);lift.hl.position.set(EX,cy+1.250,1.800);em.uniforms.uFill.value=(cy+.1)/EH;em.uniforms.uGlow.value=.12+nt*.3;
  aim();skyM.uniforms.uInv.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse);
  if(!window.__skip){R.clear();R.render(back,cam);world.scale.y=-1;const hid=[...solo,pole,flag,orb].filter(e=>e.visible);hid.forEach(e=>e.visible=false);R.render(scene,cam);R.clearDepth();world.scale.y=1;hid.forEach(e=>e.visible=true);R.render(scene,cam)}
- const cityOn=S.view==='today'||S.view==='year';tw.forEach((t,i)=>{const[x,y]=px(t.x,0,t.z+2.300);place(L[i],x,y+16,cityOn?1:0)});if(S.view==='today'){const idx=hov>=0&&S.focus?hov:S.sel,p=pos[idx],[x,y]=px(p.x,p.y+1,p.z);tag.textContent=dLbl(idx);place(tag,x,y-15,1)}else tag.style.opacity=0;EL.forEach((e,i)=>{const[x,y]=px(EX+3.200,.5+(i+1)/4*(EH-4)+1.250,-2.500);const pass=S.fill>=(i+1)/4-.0001;e.style.color=pass?'#ffd9a0':'';place(e,x+38,y,S.view==='money'&&S.marks?1:0)});{const on=S.view==='money'&&S.marks,[x,y]=px(EX-3.200,lift.cab.position.y,2.500);place(here,x-(Wd<700?52:62),y,on?1:0);const[a,b]=px(EX,EH,0);place(goalTag,a,b-34,on&&P()>=.62?1:0)}
+ const cityOn=S.view==='today'||S.view==='year';tw.forEach((t,i)=>{const[x,y]=px(t.x,0,t.z+2.300);place(L[i],x,y+16,cityOn?1:0)});if(S.view==='today'){const idx=hov>=0&&S.focus?hov:S.sel,p=pos[idx],[x,y]=px(p.x,p.y+1,p.z);tag.textContent=dLbl(idx);place(tag,x,y-15,1)}else tag.style.opacity=0;EL.forEach((e,i)=>{const[x,y]=px(EX+3.200,.5+(i+1)/4*(EH-4)+1.250,-2.500);const pass=S.fill>=(i+1)/4-.0001;e.style.color=pass?'#ffd9a0':'';place(e,x+38,y,S.view==='money'&&S.marks?1:0)});{const on=S.view==='money'&&S.marks,[x,y]=px(EX-3.200,lift.cab.position.y,2.500);place(here,x-(Wd<700?52:62),y,on?1:0);const[a,b]=px(EX,EH,0);const[ab,bb]=px(EX,0,2.500);const mHead=S.view==='money'?document.querySelector('#v-money .head')?.getBoundingClientRect():null;const aboveY=b-30;const collides=mHead&&aboveY-18<mHead.bottom+14&&a<mHead.right+120;const gy=collides?bb+28:aboveY;place(goalTag,a,gy,on&&P()>=.62?1:0)}
  {const els=document.querySelectorAll('.stair');if(S.view==='goals')St.s.forEach((e,i)=>{const o=els[i];if(!o)return;const[a,y]=px(GX+e.x-.1,Math.max(.2,e.h*e.q-.62),2.500),[l]=px(GX+e.x-St.cw/2,e.h,2.500),[rr]=px(GX+e.x+St.cw/2,e.h,2.500);o.style.width=(rr-l-14).toFixed(0)+'px';o.style.transform=`translate(${(a-(rr-l-14)/2).toFixed(1)}px,${y.toFixed(1)}px)`;o.style.opacity=Math.max(0,(e.q-.8)*5)})}
  first=false;if(ct<1||mv||t<until||Math.abs(S.time-tn)>.002||Math.abs(mxT-mx)>.002)raf=requestAnimationFrame(loop)}
 function size(){Wd=innerWidth;Ht=innerHeight;R.setPixelRatio(window.__pr||Math.min(2,devicePixelRatio||1));R.setSize(Wd,Ht,false);Object.assign(C1,shot());if(ct>=1)Object.assign(C,C1);if(!first){syncStairs()}kick(100)}
+
+cv.addEventListener('pointerdown',e=>{if(!S.focus)return;drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,moved:0};cv.setPointerCapture?.(e.pointerId);document.getElementById('sky')?.classList.add('dragging')});
+cv.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||!S.focus)return;const moved=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);drag.moved=Math.max(drag.moved,moved);if(drag.moved>6){const b=focusBounds();if(b.maxX>b.minX){const worldPerPx=(b.halfVis*2)/Math.max(1,Wd);panT=Math.max(b.minX,Math.min(b.maxX,panT-(e.clientX-drag.x)*worldPerPx));ct=1;C.x=panX;C1.x=panT;kick(140)}}drag.x=e.clientX});
+const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;if(drag.moved>8)window.__cityJustDragged=Date.now();drag=null;document.getElementById('sky')?.classList.remove('dragging')};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('wheel',e=>{if(!S.focus)return;const b=focusBounds();if(b.maxX<=b.minX)return;e.preventDefault();const delta=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY);const worldPerPx=(b.halfVis*2)/Math.max(1,Wd);panT=Math.max(b.minX,Math.min(b.maxX,panT+delta*worldPerPx*1.15));ct=1;C1.x=panT;kick(160)},{passive:false});
 addEventListener('resize',size);if(!still&&matchMedia('(hover:hover)').matches&&!window.__nomouse)addEventListener('pointermove',e=>{mxT=e.clientX/Wd*2-1;if(S.focus){const ni=window.City.pick(e.clientX,e.clientY);if(ni!==hov){hov=ni;document.getElementById('sky')?.classList.toggle('on-win',hov>=0)}kick(120)}else{kick(50)}},{passive:true});
-Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.City={state,at:i=>px(pos[i].x,pos[i].y,pos[i].z),flash:(i,p)=>{pulse[i]=p;kick(900)},pick(x,y){let b=-1,d=S.focus?(Wd<700?34:28):20;pos.forEach((p,i)=>{const[a,c]=px(p.x,p.y,p.z),e=Math.hypot(a-x,c-y);if(e<d){d=e;b=i}});return b}};size();dispatchEvent(new Event('city'));
+Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.City={state,focusMonth(mIdx){if(!tw[mIdx])return;const b=focusBounds();panT=Math.max(b.minX,Math.min(b.maxX,tw[mIdx].x));C1.x=panT;kick(600)},at:i=>px(pos[i].x,pos[i].y,pos[i].z),flash:(i,p)=>{pulse[i]=p;kick(900)},pick(x,y){let b=-1,d=S.focus?(Wd<700?34:28):20;pos.forEach((p,i)=>{const[a,c]=px(p.x,p.y,p.z),e=Math.hypot(a-x,c-y);if(e<d){d=e;b=i}});return b}};size();dispatchEvent(new Event('city'));
 
 </script>
 
@@ -5012,9 +5066,12 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
         const _btAuthListeners = new Set();
         let _btLastAuthState = undefined;
         let _btFsApi = null;
+        let _btUserPickedDay = false;
+        let _btLastNotifiedDay = '';
 
         function _btComputeState() {
-            const mKey = (typeof selectedMonthKey === 'string' && selectedMonthKey) ? selectedMonthKey : getCurrentMonthKey();
+            const dKey = (typeof selectedDateKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(selectedDateKey)) ? selectedDateKey : getTodayString();
+            const mKey = (typeof selectedMonthKey === 'string' && selectedMonthKey) ? selectedMonthKey : dKey.slice(0, 7);
             const incomes = (userDataCache && userDataCache.monthlyIncomes) ? userDataCache.monthlyIncomes : {};
             const txs = Array.isArray(transactions) ? transactions : [];
             const monthTxs = txs.filter(t => t && t.date && t.date.startsWith(mKey));
@@ -5029,6 +5086,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
             return {
                 currency: cur,
                 currencySymbol: sym,
+                selectedDateKey: dKey,
                 selectedMonthKey: mKey,
                 availableMonths,
                 monthlyIncomes: incomes,
@@ -5127,7 +5185,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 }
                 const targetMonth = monthKey || selectedMonthKey || getCurrentMonthKey();
                 const todayStr = getTodayString();
-                const dateStr = todayStr.startsWith(targetMonth) ? todayStr : `${targetMonth}-01`;
+                const dateStr = (selectedDateKey && selectedDateKey.startsWith(targetMonth)) ? selectedDateKey : (todayStr.startsWith(targetMonth) ? todayStr : `${targetMonth}-01`);
                 const newTx = {
                     date: dateStr,
                     type,
@@ -5167,6 +5225,10 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 await deleteDoc(doc(db, "users", currentUser.uid, "transactions", id));
             },
             onShow() {
+                if (selectedDateKey && selectedDateKey.startsWith(selectedMonthKey)) {
+                    activeHeatmapDetailDate = selectedDateKey;
+                    try { renderHeatmap(); } catch (e) {}
+                }
                 setTimeout(() => {
                     try { if (overviewChart) overviewChart.resize(); } catch (e) {}
                     try { if (groceriesDonut) groceriesDonut.resize(); } catch (e) {}
@@ -5178,13 +5240,37 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                     try { fitTables(); } catch (e) {}
                 }, 60);
             },
+            setSelectedDate(dateStr, opts = {}) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return;
+                const nextMonth = dateStr.slice(0, 7);
+                const sameDay = (selectedDateKey === dateStr);
+                const sameMonth = (selectedMonthKey === nextMonth);
+                if (!opts.auto) _btUserPickedDay = true;
+                if (sameDay && sameMonth) return;
+                selectedDateKey = dateStr;
+                activeHeatmapDetailDate = dateStr;
+                if (!sameMonth) {
+                    selectedMonthKey = nextMonth;
+                    const mInput = document.getElementById('selectedMonthInput');
+                    if (mInput) mInput.value = nextMonth;
+                    updateIncomeForMonth();
+                    updateDashboard();
+                } else {
+                    try { renderHeatmap(); } catch (e) {}
+                    _btEmitChange();
+                }
+                if (opts.notifyHost && _btLastNotifiedDay !== dateStr) {
+                    _btLastNotifiedDay = dateStr;
+                    window.dispatchEvent(new CustomEvent('bt-day-change', { detail: dateStr }));
+                }
+            },
             setSelectedMonth(mk) {
                 if (!/^\d{4}-\d{2}$/.test(String(mk || ''))) return;
-                selectedMonthKey = mk;
-                const mInput = document.getElementById('selectedMonthInput');
-                if (mInput) mInput.value = mk;
-                updateIncomeForMonth();
-                updateDashboard();
+                const [ky, km] = mk.split('-').map(Number);
+                const curD = parseInt((selectedDateKey || '').slice(8, 10), 10) || 1;
+                const clamped = Math.min(curD, new Date(ky, km, 0).getDate());
+                const targetDate = `${mk}-${String(clamped).padStart(2, '0')}`;
+                this.setSelectedDate(targetDate, { notifyHost: true });
             },
             stepMonth(delta) {
                 if (typeof window.stepMonth === 'function') window.stepMonth(delta);
@@ -5352,6 +5438,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
             return `${year}-${month}-${day}`;
         };
 
+        let selectedDateKey = getTodayString();
         let selectedMonthKey = getCurrentMonthKey();
         let userDataCache = null;
 
@@ -5544,13 +5631,22 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 document.getElementById('currencySelect').value = currentCurrency;
                 updateCurrencySymbols();
 
-                // If user has recorded monthly incomes, find the most recent month if current month has no data
-                const currentMonth = getCurrentMonthKey();
-                const availableMonths = Object.keys(userDataCache.monthlyIncomes || {}).sort();
-                if (availableMonths.length > 0 && !userDataCache.monthlyIncomes[currentMonth]) {
-                    selectedMonthKey = availableMonths[availableMonths.length - 1];
-                } else {
-                    selectedMonthKey = currentMonth;
+                // If user has not explicitly picked a day yet, pick most recent month with income when current month is empty
+                if (!_btUserPickedDay) {
+                    const currentMonth = getCurrentMonthKey();
+                    const availableMonths = Object.keys(userDataCache.monthlyIncomes || {}).sort();
+                    if (availableMonths.length > 0 && !userDataCache.monthlyIncomes[currentMonth]) {
+                        selectedMonthKey = availableMonths[availableMonths.length - 1];
+                    } else {
+                        selectedMonthKey = currentMonth;
+                    }
+                    if (!selectedDateKey || !selectedDateKey.startsWith(selectedMonthKey)) {
+                        const tStr = getTodayString();
+                        selectedDateKey = tStr.startsWith(selectedMonthKey) ? tStr : `${selectedMonthKey}-01`;
+                        activeHeatmapDetailDate = selectedDateKey;
+                        _btLastNotifiedDay = selectedDateKey;
+                        window.dispatchEvent(new CustomEvent('bt-day-change', { detail: selectedDateKey }));
+                    }
                 }
 
                 const monthInput = document.getElementById('selectedMonthInput');
@@ -5606,9 +5702,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
         if (monthSelectInput) {
             monthSelectInput.addEventListener('change', (e) => {
                 if (!e.target.value) return;
-                selectedMonthKey = e.target.value;
-                updateIncomeForMonth();
-                updateDashboard();
+                window.BudgetBridge?.setSelectedMonth(e.target.value);
             });
         }
 
@@ -5657,19 +5751,26 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 // On initial load only, jump to the most recent month with transactions or income if active month is empty
                 if (!_btInitialMonthPicked) {
                     _btInitialMonthPicked = true;
-                    const incomes = (userDataCache && userDataCache.monthlyIncomes) ? userDataCache.monthlyIncomes : {};
-                    const curHasData = transactions.some(t => t.date && t.date.startsWith(selectedMonthKey)) || (parseFloat(incomes[selectedMonthKey]) > 0);
-                    if (!curHasData) {
-                        const mSet = new Set(Object.keys(incomes).filter(k => parseFloat(incomes[k]) > 0));
-                        transactions.forEach(t => { if (t.date && t.date.length >= 7) mSet.add(t.date.slice(0, 7)); });
-                        const sortedMonths = Array.from(mSet).sort();
-                        if (sortedMonths.length > 0) {
-                            const latestMonth = sortedMonths[sortedMonths.length - 1];
-                            if (latestMonth && latestMonth !== selectedMonthKey) {
-                                selectedMonthKey = latestMonth;
-                                const mInput = document.getElementById('selectedMonthInput');
-                                if (mInput) mInput.value = selectedMonthKey;
-                                updateIncomeForMonth();
+                    if (!_btUserPickedDay) {
+                        const incomes = (userDataCache && userDataCache.monthlyIncomes) ? userDataCache.monthlyIncomes : {};
+                        const curHasData = transactions.some(t => t.date && t.date.startsWith(selectedMonthKey)) || (parseFloat(incomes[selectedMonthKey]) > 0);
+                        if (!curHasData) {
+                            const mSet = new Set(Object.keys(incomes).filter(k => parseFloat(incomes[k]) > 0));
+                            transactions.forEach(t => { if (t.date && t.date.length >= 7) mSet.add(t.date.slice(0, 7)); });
+                            const sortedMonths = Array.from(mSet).sort();
+                            if (sortedMonths.length > 0) {
+                                const latestMonth = sortedMonths[sortedMonths.length - 1];
+                                if (latestMonth && latestMonth !== selectedMonthKey) {
+                                    selectedMonthKey = latestMonth;
+                                    const monthTxDates = transactions.map(t => t.date).filter(d => d && d.startsWith(latestMonth)).sort();
+                                    selectedDateKey = monthTxDates.length > 0 ? monthTxDates[monthTxDates.length - 1] : `${latestMonth}-01`;
+                                    activeHeatmapDetailDate = selectedDateKey;
+                                    const mInput = document.getElementById('selectedMonthInput');
+                                    if (mInput) mInput.value = selectedMonthKey;
+                                    updateIncomeForMonth();
+                                    _btLastNotifiedDay = selectedDateKey;
+                                    window.dispatchEvent(new CustomEvent('bt-day-change', { detail: selectedDateKey }));
+                                }
                             }
                         }
                     }
@@ -6779,8 +6880,9 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 cell.addEventListener('mouseenter', (e) => showHeatmapTooltip(e, dData));
                 cell.addEventListener('mousemove', (e) => positionHeatmapTooltip(e));
                 cell.addEventListener('mouseleave', hideHeatmapTooltip);
-                cell.addEventListener('click', () => openHeatmapDetail(dData));
+                cell.addEventListener('click', () => { openHeatmapDetail(dData); window.BudgetBridge?.setSelectedDate(dData.date, { notifyHost: true }); });
 
+                if (dayStr === selectedDateKey) cell.classList.add('selected-day');
                 grid.appendChild(cell);
             }
 
