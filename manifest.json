@@ -1,21 +1,29 @@
 {
-  "name": "Giridhar's Budget",
-  "short_name": "Budget",
+  "name": "2027 City Planner",
+  "short_name": "Planner",
   "start_url": "/Budget-appliction/index.html",
   "scope": "/Budget-appliction/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#0a1430",
+  "theme_color": "#0a1430",
   "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
