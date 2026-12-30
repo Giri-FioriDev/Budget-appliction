@@ -5354,7 +5354,6 @@ function connectBridge(){
   window.addEventListener('online',()=>pullPlannerNow(true));
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullPlannerNow(false)});
   window.BudgetBridge.subscribe(()=>{if(!demo&&(view==='money'||window.City))draw()});
-  if(!demo&&sel)window.BudgetBridge.setSelectedDate?.(sel,{auto:true});
   window.BudgetBridge.onAuthChange(async(authInfo)=>{
     if(_plannerUnsub){_plannerUnsub();_plannerUnsub=null}
     _activeAuth=authInfo||null;
@@ -5379,6 +5378,7 @@ function connectBridge(){
       if(!snap.metadata?.fromCache&&!demo)ready();
     },(err)=>{console.error('Planner snapshot error:',err);const isPerm=/permission/i.test((err?.code||'')+' '+(err?.message||''));where(isPerm?'Sync blocked: allow /users/{uid}/planner in Firestore rules.':'Could not sync planner right now. Check Firestore rules.');window.showToast?.(isPerm?'Planner sync blocked by Firestore rules (missing permission on users/{uid}/planner).':'Planner sync error: '+(err?.message||'check Firestore rules'),{type:'error',duration:9000})});
   });
+  try{if(!demo&&sel)window.BudgetBridge.setSelectedDate?.(sel,{auto:true})}catch(e){console.warn('Initial date sync skipped:',e)}
 }
 if(window.BudgetBridge)connectBridge();
 else window.addEventListener('bt-bridge-ready',connectBridge,{once:true});
@@ -5872,7 +5872,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 if (auth) return signOut(auth);
             }
         };
-        window.dispatchEvent(new Event('bt-bridge-ready'));
+        // Dispatch 'bt-bridge-ready' at the end of module evaluation (after selectedDateKey, selectedMonthKey, and activeHeatmapDetailDate are initialized)
 
         // ==========================================
         // DYNAMIC FIREBASE CONFIGURATION & INITIALIZATION
@@ -8835,9 +8835,6 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
             const uBadge = document.getElementById('tripUserNetBadge');
             const uText = document.getElementById('tripUserNetText');
 
-            if (uPaidEl) uPaidEl.textContent = fmt.format(userPaid);
-            if (uShareEl) uShareEl.textContent = fmt.format(userShare);
-            if (uBalEl) {
                 if (userNet > 0.009) {
                     uBalEl.textContent = `+${fmt.format(userNet)}`;
                     uBalEl.className = 'breakdown-value status-success';
@@ -9570,6 +9567,9 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
         } catch (e) {
             console.warn("Initial heatmap render error:", e);
         }
+
+        // Notify 2027 City Planner only after all Budget module state variables are initialized (avoids TDZ ReferenceError)
+        window.dispatchEvent(new Event('bt-bridge-ready'));
     
 </script>
 </body>
