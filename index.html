@@ -3249,9 +3249,28 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stro
 .hab:active .pane{transform:scale(.94)}
 .hab.on .pane::before{opacity:1;transform:none}.hab.on svg{color:#b4690e}
 .water{display:flex;gap:18px;align-items:center}
-.tube{position:relative;flex:none;width:82px;height:168px;border-radius:41px;overflow:hidden;background:linear-gradient(90deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 32%,rgba(255,255,255,.03) 68%,rgba(255,255,255,.2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 0 2px 6px rgba(255,255,255,.4),0 16px 30px -16px rgba(4,8,30,.6)}
-.tube svg{position:absolute;left:0;bottom:0;width:164px;height:182px;transition:transform .8s var(--out)}
-.tube::after{content:"";position:absolute;left:13px;top:18px;width:9px;height:64%;border-radius:9px;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.1));filter:blur(1px)}
+.water-glass{position:relative;flex:none;width:106px;height:168px;display:grid;place-items:center;user-select:none}
+.water-glass svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 22px rgba(4,10,34,.35))}
+#wg-level{transition:transform .72s cubic-bezier(.22,1,.36,1),opacity .28s ease}
+#wg-wave{animation:wg-slosh 3.8s ease-in-out infinite;transform-origin:56px 0}
+#wg-wave2{animation:wg-slosh 4.9s ease-in-out infinite reverse;transform-origin:56px 0}
+#wg-stream{opacity:0;transform-origin:56px 0;transform:scaleY(0);pointer-events:none}
+#wg-ripple{opacity:0;transform-origin:56px 0;transform:scaleX(.2);pointer-events:none}
+#wg-bubbles circle{opacity:0;transform-box:fill-box;transform-origin:center}
+.water-glass.has-water #wg-bubbles circle{animation:wg-rise 3.4s ease-in infinite}
+.water-glass.has-water #wg-bubbles circle:nth-child(2){animation-delay:.7s;animation-duration:2.9s}
+.water-glass.has-water #wg-bubbles circle:nth-child(3){animation-delay:1.4s;animation-duration:3.8s}
+.water-glass.has-water #wg-bubbles circle:nth-child(4){animation-delay:2.1s;animation-duration:3.1s}
+.water-glass.has-water #wg-bubbles circle:nth-child(5){animation-delay:2.6s;animation-duration:2.7s}
+.water-glass.is-pouring #wg-stream{animation:wg-pour .68s cubic-bezier(.22,1,.36,1)}
+.water-glass.is-pouring #wg-ripple{animation:wg-rip .68s ease-out}
+.water-glass.is-pouring #wg-wave{animation:wg-pour-wave .65s ease-out}
+@keyframes wg-slosh{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes wg-pour-wave{0%{transform:translateX(-6px) scaleY(1.6)}40%{transform:translateX(5px) scaleY(1.35)}75%{transform:translateX(-2px) scaleY(1.1)}100%{transform:translateX(0) scaleY(1)}}
+@keyframes wg-pour{0%{opacity:0;transform:scaleY(0)}14%{opacity:.92;transform:scaleY(1)}72%{opacity:.85;transform:scaleY(1)}100%{opacity:0;transform:scaleY(.25) translateY(34px)}}
+@keyframes wg-rip{0%{opacity:.9;transform:scaleX(.25)}60%{opacity:.55;transform:scaleX(1.15)}100%{opacity:0;transform:scaleX(1.35)}}
+@keyframes wg-rise{0%{opacity:0;transform:translateY(0) scale(.7)}18%{opacity:.65}82%{opacity:.45}100%{opacity:0;transform:translateY(-54px) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){#wg-wave,#wg-wave2,.water-glass.has-water #wg-bubbles circle,.water-glass.is-pouring #wg-stream,.water-glass.is-pouring #wg-ripple,.water-glass.is-pouring #wg-wave{animation:none}}
 .water .num{font-size:56px;letter-spacing:-.05em}.water p{color:var(--ink2);margin:2px 0 12px}
 .water .btn,.water .pill{padding:0 16px}.water div>div{display:flex;gap:8px;flex-wrap:wrap}
 .todo{display:flex;align-items:center;gap:13px;padding:5px 0;border-bottom:.5px solid rgba(255,255,255,.2)}
@@ -3275,8 +3294,21 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
 .med-wrap{max-width:1480px;margin:0 auto 18px;padding:0 max(3.300vw,16px)}
 #v-today .med-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 #v-today #med-card header{flex-wrap:wrap;gap:10px}
-.med-bar{height:8px;border-radius:99px;background:rgba(8,14,40,.3);overflow:hidden;box-shadow:inset 0 1px 2px rgba(4,8,30,.3);margin:2px 0 14px}
-.med-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fff,var(--gold));transform-origin:0 50%;transition:transform .5s var(--out)}
+.med-overview{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.med-pack-col{display:flex;align-items:center;gap:16px;flex:none}
+.med-pack{position:relative;flex:none;width:96px;height:160px;display:grid;place-items:center;user-select:none}
+.med-pack svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 22px rgba(4,10,34,.35))}
+.med-pill-slot{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .25s ease}
+.med-pill-slot:hover{transform:scale(1.06)}
+.med-pill-slot:active{transform:scale(.94)}
+.med-pill-slot.is-pop{animation:med-pill-pop .44s cubic-bezier(.2,1.25,.36,1)}
+@keyframes med-pill-pop{0%{transform:scale(.82)}52%{transform:scale(1.12)}100%{transform:scale(1)}}
+.med-counter{min-width:118px}
+.med-counter .num{font-size:52px;line-height:.95;letter-spacing:-.05em;display:block}
+.med-counter p{color:var(--ink2);margin:4px 0 10px;font-size:15px}
+.med-bar{height:8px;border-radius:99px;background:rgba(8,14,40,.3);overflow:hidden;box-shadow:inset 0 1px 2px rgba(4,8,30,.3);margin:0}
+.med-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9ff4be,var(--gold));transform-origin:0 50%;transition:transform .5s var(--out)}
+.med-list-col{min-width:0}
 .med-list{display:flex;flex-direction:column;gap:8px}
 .med-row{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 12px;border-radius:18px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.15);transition:background .2s}
 .med-row.is-taken{background:rgba(126,231,168,.12);box-shadow:inset 0 0 0 .5px rgba(126,231,168,.3)}
@@ -3319,12 +3351,19 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
 @media(max-width:900px){
   .med-form-grid{grid-template-columns:1fr 1fr}
 }
+@media(max-width:820px){
+  .med-overview{grid-template-columns:1fr;gap:14px}
+  .med-pack-col{justify-content:flex-start}
+}
 @media(max-width:620px){
   .med-wrap{margin-top:0;margin-bottom:16px}
   .med-form-grid{grid-template-columns:1fr}
   .med-row{flex-wrap:wrap;gap:8px 10px}
   .med-meta{width:100%;justify-content:space-between;padding-left:36px}
   #v-today .med-head-actions{width:100%;justify-content:flex-start}
+  .water-glass{width:96px;height:154px}
+  .med-pack{width:88px;height:148px}
+  .med-counter .num{font-size:44px}
 }
 
 </style>
@@ -3333,7 +3372,74 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
   <div class="dock">
     <div class="glass card rise"><header><h2>Today's lights</h2><button class="pill" id="edit">Edit</button></header><div class="habits" id="habits"></div>
       <div id="editor" hidden><p style="color:var(--ink2)">Pick up to five, or write your own.</p><div class="pick" id="pick"></div><form id="addhab" class="inline"><input class="field" id="habname" maxlength="26" placeholder="Your own habit" aria-label="Your own habit"><button class="btn">Add</button></form></div></div>
-    <div class="glass card rise"><header><h2>Water</h2></header><div class="water"><div class="tube"><svg id="lvl" viewBox="0 0 164 182"><defs><linearGradient id="wg" x2="0" y2="1"><stop stop-color="#9be4ff"/><stop offset=".5" stop-color="#3fa9f5"/><stop offset="1" stop-color="#2a6fe0"/></linearGradient></defs><path d="M0 9q20-9 41 0t41 0 41 0 41 0v180H0z" fill="#bfeeff" opacity=".6" transform="translate(-20 -5)"/><path d="M0 9q20-9 41 0t41 0 41 0 41 0v180H0z" fill="url(#wg)"/></svg></div>
+    <div class="glass card rise"><header><h2>Water</h2></header><div class="water"><div class="water-glass" id="water-glass" aria-hidden="true"><svg id="lvl" viewBox="0 0 112 172">
+      <defs>
+        <clipPath id="wg-clip"><path d="M17.5 18L28 144Q56 149 84 144L94.5 18Z"/></clipPath>
+        <linearGradient id="wg-water-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b8f0ff" stop-opacity=".95"/>
+          <stop offset="32%" stop-color="#58beff" stop-opacity=".9"/>
+          <stop offset="75%" stop-color="#2b84ea" stop-opacity=".92"/>
+          <stop offset="100%" stop-color="#1956bd" stop-opacity=".96"/>
+        </linearGradient>
+        <linearGradient id="wg-wave-back" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e3faff" stop-opacity=".75"/>
+          <stop offset="100%" stop-color="#7fd2ff" stop-opacity=".55"/>
+        </linearGradient>
+        <linearGradient id="wg-body-glass" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".22"/>
+          <stop offset="22%" stop-color="#e8f5ff" stop-opacity=".06"/>
+          <stop offset="78%" stop-color="#e8f5ff" stop-opacity=".04"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity=".18"/>
+        </linearGradient>
+        <linearGradient id="wg-base-glass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#dff2ff" stop-opacity=".24"/>
+          <stop offset="55%" stop-color="#ffffff" stop-opacity=".38"/>
+          <stop offset="100%" stop-color="#b8dcf7" stop-opacity=".26"/>
+        </linearGradient>
+        <linearGradient id="wg-shine-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".68"/>
+          <stop offset="55%" stop-color="#ffffff" stop-opacity=".24"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity=".06"/>
+        </linearGradient>
+        <linearGradient id="wg-stream-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#dff8ff" stop-opacity=".1"/>
+          <stop offset="25%" stop-color="#c4f1ff" stop-opacity=".85"/>
+          <stop offset="100%" stop-color="#60c2ff" stop-opacity=".95"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="56" cy="162" rx="34" ry="5" fill="rgba(4,10,34,.32)"/>
+      <path d="M14 14L25 152Q56 161 87 152L98 14Q56 20 14 14Z" fill="url(#wg-body-glass)"/>
+      <ellipse cx="56" cy="14" rx="42" ry="5.5" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.32)" stroke-width="1"/>
+      <g clip-path="url(#wg-clip)">
+        <g id="wg-level" style="transform:translateY(154px);opacity:0">
+          <path id="wg-wave2" d="M-8 3Q8 -4 24 3T56 3T88 3T120 3V160H-8Z" fill="url(#wg-wave-back)"/>
+          <path id="wg-wave" d="M-8 5Q10 -1 28 5T64 5T100 5T136 5V160H-8Z" fill="url(#wg-water-grad)"/>
+          <ellipse cx="56" cy="5" rx="39" ry="4.4" fill="#d9f7ff" fill-opacity=".62"/>
+          <ellipse id="wg-ripple" cx="56" cy="5" rx="26" ry="3.2" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+          <g id="wg-bubbles" fill="#e8fbff">
+            <circle cx="38" cy="56" r="2.1"/>
+            <circle cx="62" cy="74" r="1.6"/>
+            <circle cx="49" cy="96" r="2.4"/>
+            <circle cx="71" cy="48" r="1.4"/>
+            <circle cx="56" cy="110" r="1.8"/>
+          </g>
+        </g>
+        <rect id="wg-stream" x="52.5" y="-2" width="7" height="148" rx="3.5" fill="url(#wg-stream-grad)"/>
+      </g>
+      <path d="M27 143Q56 149 85 143L87 152Q56 161 25 152Z" fill="url(#wg-base-glass)"/>
+      <path d="M27 143Q56 149 85 143" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1"/>
+      <g stroke="rgba(255,255,255,.42)" stroke-width="1" fill="rgba(255,255,255,.72)" font-size="7.5" font-weight="600" font-family="inherit">
+        <line x1="78" y1="114" x2="84" y2="114"/><text x="74" y="116.5" stroke="none" text-anchor="end">2</text>
+        <line x1="80" y1="84" x2="86.5" y2="84"/><text x="76" y="86.5" stroke="none" text-anchor="end">4</text>
+        <line x1="82.5" y1="54" x2="89.5" y2="54"/><text x="78.5" y="56.5" stroke="none" text-anchor="end">6</text>
+        <line x1="85" y1="24" x2="92" y2="24"/><text x="81" y="26.5" stroke="none" text-anchor="end">8</text>
+      </g>
+      <path d="M22 25L31 138" stroke="url(#wg-shine-grad)" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+      <path d="M29 24L36.5 110" stroke="rgba(255,255,255,.22)" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+      <path d="M90 28L82.5 130" stroke="rgba(255,255,255,.28)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <path d="M14 14L25 152Q56 161 87 152L98 14" fill="none" stroke="rgba(255,255,255,.62)" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M14 14Q56 20 98 14" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="1.5" stroke-linecap="round"/>
+    </svg></div>
       <div><span class="num" id="wn">0</span><p>of 8 glasses</p><div><button class="btn" id="wadd">Add</button><button class="pill" id="wsub">Undo</button></div></div></div></div>
     <div class="glass card rise"><header><h2>Top three</h2><span id="t3n"></span></header><div id="todos"></div></div></div></div>
   <div class="med-wrap">
@@ -3346,8 +3452,19 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
           <button type="button" class="pill" id="med-edit-btn" style="min-height:36px;padding:0 14px;font-size:13px">Edit</button>
         </div>
       </header>
-      <div class="med-bar" aria-hidden="true"><i id="med-bar-fill" style="transform:scaleX(0)"></i></div>
-      <div class="med-list" id="med-list"></div>
+      <div class="med-overview">
+        <div class="med-pack-col">
+          <div class="med-pack" id="med-pack" aria-label="Medicine capsule progress"></div>
+          <div class="med-counter">
+            <span class="num" id="med-big-num">0</span>
+            <p id="med-big-sub">of 0 doses</p>
+            <div class="med-bar" aria-hidden="true"><i id="med-bar-fill" style="transform:scaleX(0)"></i></div>
+          </div>
+        </div>
+        <div class="med-list-col">
+          <div class="med-list" id="med-list"></div>
+        </div>
+      </div>
       <div class="med-rem-status" id="med-rem-status"></div>
       <div class="med-editor" id="med-editor" hidden>
         <form id="med-form">
@@ -4847,8 +4964,15 @@ let D={},demo=false,store=null,real={},today=REAL_TODAY,sel=today,yr=+sel.slice(
 const setSel=(s,fromBridge=false)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||'')))return;const y=+s.slice(0,4);if(y!==yr){yr=y;ALL=buildYear(yr)}sel=s;mon=+s.slice(5,7)-1;if(!fromBridge&&!demo)window.BudgetBridge?.setSelectedDate?.(sel)};
 const prefs=()=>D.prefs||{habits:[]},habs=()=>prefs().habits||[],day=s=>D['day-'+s]||{},list=p=>Object.keys(D).filter(k=>k.startsWith(p)).map(k=>({id:k,...D[k]})).sort((a,b)=>(a.o||0)-(b.o||0));
 const share=s=>{const d=day(s),n=Object.values(d.h||{}).filter(Boolean).length,t=s===today?habs().length:(d.k||habs().length);return t?Math.min(1,n/t):0},lvl=s=>{const x=share(s);return x>=1?2:x>0?1:0};
-function put(id,data,wait=0){if(data===null)delete D[id];else D[id]=data;if(demo)return;pend[id]=(pend[id]||0)+!timers[id];clearTimeout(timers[id]);timers[id]=setTimeout(()=>{timers[id]=0;chain[id]=(chain[id]||Promise.resolve()).then(()=>flush(id))},wait)}
-async function flush(id){const v=(demo?real:D)[id];try{if(store&&store.setDoc){const ref=store.doc(store.db,'users',store.uid,'planner',id);v===undefined?await store.deleteDoc(ref):await store.setDoc(ref,v);localStorage.setItem('plan2027',JSON.stringify(demo?real:D))}else if(store){const r=store.db.doc(store.path+id);v===undefined?await r.delete():await r.set(v)}else localStorage.setItem('plan2027',JSON.stringify(D))}catch(e){console.error('Planner save failed:',e);where('Could not save just now. Your last change may be lost.')}if(!--pend[id])delete pend[id]}
+const DIRTY_KEY='plan2027_dirty';
+const loadDirty=()=>{try{const a=JSON.parse(localStorage.getItem(DIRTY_KEY)||'[]');return new Set(Array.isArray(a)?a:[])}catch{return new Set()}};
+const saveDirty=s=>{try{localStorage.setItem(DIRTY_KEY,JSON.stringify([...s]))}catch{}};
+const markDirty=id=>{const s=loadDirty();s.add(id);saveDirty(s)};
+const clearDirty=id=>{const s=loadDirty();if(s.delete(id))saveDirty(s)};
+const cleanForDb=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+const saveLocalPlanner=()=>{try{localStorage.setItem('plan2027',JSON.stringify(demo?real:D))}catch{}};
+function put(id,data,wait=0){if(data===null)delete D[id];else D[id]=data;if(demo)return;markDirty(id);saveLocalPlanner();pend[id]=(pend[id]||0)+!timers[id];clearTimeout(timers[id]);const run=()=>{timers[id]=0;chain[id]=(chain[id]||Promise.resolve()).then(()=>flush(id))};if(wait<=0)run();else timers[id]=setTimeout(run,wait)}
+async function flush(id){const v=(demo?real:D)[id];try{if(store&&store.setDoc){const ref=store.doc(store.db,'users',store.uid,'planner',id);v===undefined?await store.deleteDoc(ref):await store.setDoc(ref,cleanForDb(v));clearDirty(id);saveLocalPlanner();if(!demo)ready()}else if(store){const r=store.db.doc(store.path+id);v===undefined?await r.delete():await r.set(cleanForDb(v));clearDirty(id)}else{saveLocalPlanner()}}catch(e){console.error('Planner save failed:',e);markDirty(id);saveLocalPlanner();where('Could not sync right now. Saved locally and will retry.');window.showToast?.('Could not sync '+(id==='meds'?'medicines':'planner')+': '+(e?.message||'check connection'),{type:'error'})}if(!--pend[id])delete pend[id]}
 const setDay=(p,w)=>put('day-'+sel,{...day(sel),k:habs().length,...p},w),where=t=>$('#where').textContent=t;
 function toast(t,undo){const e=$('#toast');e.hidden=false;$('span',e).textContent=t;$('button',e).onclick=()=>{undo();e.hidden=true;draw()};clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,6000)}
 const drop=(id,t)=>{const old=D[id];put(id,null);toast(t,()=>put(id,old));draw()},html=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
@@ -4918,9 +5042,53 @@ function renderMeds(){
   });
   rows.sort((a,b)=>String(a.time).localeCompare(String(b.time)));
   const done=rows.filter(r=>r.taken).length,tot=rows.length;
-  const prog=$('#med-prog'),fill=$('#med-bar-fill'),listEl=$('#med-list');
+  const prog=$('#med-prog'),fill=$('#med-bar-fill'),listEl=$('#med-list'),bigNum=$('#med-big-num'),bigSub=$('#med-big-sub'),packEl=$('#med-pack');
   if(prog)prog.textContent=tot?`${done}/${tot} doses completed`:'No doses scheduled';
+  if(bigNum)bigNum.textContent=String(done);
+  if(bigSub)bigSub.textContent=tot?`of ${tot} dose${tot===1?'':'s'}`:'no doses today';
   if(fill)fill.style.transform=`scaleX(${tot?done/tot:0})`;
+  if(packEl){
+    const popKey=window.__medPopKey||'';
+    const slots=rows.slice(0,12);
+    const extra=Math.max(0,rows.length-12);
+    const cols=slots.length>6?2:1;
+    const rowsN=Math.max(1,Math.ceil(slots.length/cols));
+    const chamberTop=22,chamberBottom=140,chamberH=chamberBottom-chamberTop;
+    const gap=4;
+    const slotH=slots.length?Math.max(12,Math.min(22,(chamberH-(rowsN-1)*gap-6)/rowsN)):18;
+    const slotW=cols===2?24:46;
+    const rx=slotH/2;
+    const pillsSvg=slots.map((r,idx)=>{
+      const colIdx=cols===2?(idx%2):0;
+      const rowIdx=cols===2?Math.floor(idx/2):idx;
+      const x=cols===2?(colIdx===0?29:59):(56-slotW/2);
+      const y=chamberBottom-5-slotH-rowIdx*(slotH+gap);
+      const pop=r.key===popKey?' is-pop':'';
+      const fillC=r.status==='taken'?'url(#mp-taken)':r.status==='missed'?'rgba(255,130,122,.16)':'rgba(255,255,255,.07)';
+      const strokeC=r.status==='taken'?'rgba(218,255,232,.85)':r.status==='missed'?'rgba(255,160,154,.72)':'rgba(255,255,255,.46)';
+      const dash=r.status==='pending'?' stroke-dasharray="3 2"':'';
+      const cap=r.status==='taken'?`<path d="M${x+slotW*.5} ${y}h${slotW*.5-rx}a${rx} ${rx} 0 0 1 0 ${slotH}h-${slotW*.5-rx}z" fill="url(#mp-taken-half)"/><line x1="${x+slotW*.5}" y1="${y+1.2}" x2="${x+slotW*.5}" y2="${y+slotH-1.2}" stroke="rgba(255,255,255,.45)" stroke-width=".9"/>`:`<line x1="${x+slotW*.5}" y1="${y+2}" x2="${x+slotW*.5}" y2="${y+slotH-2}" stroke="rgba(255,255,255,.22)" stroke-width=".8"/>`;
+      const shine=r.status==='taken'?`<rect x="${x+rx*.65}" y="${y+2.2}" width="${slotW-rx*1.3}" height="${Math.max(2,slotH*.24)}" rx="2" fill="rgba(255,255,255,.48)"/>`:'';
+      const chk=r.status==='taken'&&cols===1?`<path d="M${x+slotW*.25} ${y+slotH*.52}l${slotH*.16} ${slotH*.16} ${slotH*.32}-${slotH*.32}" fill="none" stroke="#134227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`:'';
+      return `<g class="med-pill-slot${pop}" data-medpill="${esc(r.key)}" data-medname="${esc(r.name)}" data-meddose="${esc(r.dosage)}" data-medtime="${esc(r.time)}" data-medtaken="${r.taken?'1':'0'}" role="button" tabindex="0" aria-label="${esc(r.name)} at ${fmtTime(r.time)} (${r.status}). Tap to ${r.taken?'mark not taken':'mark taken'}"><rect x="${x}" y="${y}" width="${slotW}" height="${slotH}" rx="${rx}" fill="${fillC}" stroke="${strokeC}" stroke-width="1.15"${dash}/>${cap}${shine}${chk}</g>`;
+    }).join('');
+    const moreTxt=extra?`<text x="56" y="13" fill="rgba(255,255,255,.82)" font-size="9" font-weight="600" text-anchor="middle">+${extra} more</text>`:'';
+    html(packEl,`<svg viewBox="0 0 112 164" role="group" aria-label="${done} of ${tot} doses taken"><defs>
+      <linearGradient id="mp-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity=".2"/><stop offset="28%" stop-color="#e8f5ff" stop-opacity=".05"/><stop offset="75%" stop-color="#e8f5ff" stop-opacity=".04"/><stop offset="100%" stop-color="#fff" stop-opacity=".17"/></linearGradient>
+      <linearGradient id="mp-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".62"/><stop offset="60%" stop-color="#fff" stop-opacity=".2"/><stop offset="100%" stop-color="#fff" stop-opacity=".05"/></linearGradient>
+      <linearGradient id="mp-taken" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bdf9d4"/><stop offset="100%" stop-color="#53d690"/></linearGradient>
+      <linearGradient id="mp-taken-half" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe7b8"/><stop offset="100%" stop-color="#f2bd6b"/></linearGradient>
+    </defs>
+      <ellipse cx="56" cy="155" rx="30" ry="4.5" fill="rgba(4,10,34,.3)"/>
+      <rect x="20" y="16" width="72" height="132" rx="36" fill="url(#mp-glass)" stroke="rgba(255,255,255,.58)" stroke-width="1.35"/>
+      <line x1="21.5" y1="82" x2="90.5" y2="82" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+      ${moreTxt}
+      ${pillsSvg}
+      <path d="M31 38a24 24 0 0 0-3 12v62" stroke="url(#mp-shine)" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+      <path d="M84 44v68" stroke="rgba(255,255,255,.22)" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    </svg>`);
+    if(popKey)window.__medPopKey='';
+  }
   if(listEl){
     html(listEl,rows.length?rows.map(r=>`<div class="med-row is-${r.status}"><input class="tick" type="checkbox" data-medchk="${esc(r.key)}" data-medname="${esc(r.name)}" data-meddose="${esc(r.dosage)}" data-medtime="${esc(r.time)}" ${r.taken?'checked':''} aria-label="Mark ${esc(r.name)} at ${fmtTime(r.time)} as taken"><div class="med-info"><div class="med-title"><span aria-hidden="true">💊</span><span class="med-name">${esc(r.name)}</span>${r.dosage?`<span class="med-dose">${esc(r.dosage)}</span>`:''}</div>${r.notes?`<div class="med-note">${esc(r.notes)}</div>`:''}</div><div class="med-meta"><span class="med-time">${fmtTime(r.time)}</span><span class="med-badge ${r.status}">${r.status==='taken'?'Taken':r.status==='missed'?'Missed':'Pending'}</span></div></div>`).join(''):`<p class="med-empty">${ms.list.length?'No medicines scheduled for this day.':'No medicines added yet. Tap “Edit” to add your schedule.'}</p>`);
   }
@@ -4962,7 +5130,7 @@ const VIEWS={today(){const d=dt(sel),x=day(sel),H=habs(),n=Object.values(x.h||{}
   $$('.hab').forEach(b=>{const on=!!(x.h||{})[b.dataset.h],s=run(b.dataset.h);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('small',b).textContent=s?`${s} day${s>1?'s':''}`:'Start today'});
   if(!H.length&&!$('main').inert)$('#editor').hidden=false;$('#habits').style.marginBottom=$('#editor').hidden?'':'18px';
   html($('#pick'),IDEAS.map(([t,i])=>`<button class="pill${H.some(h=>h.n===t)?' sel':''}" data-n="${t}" data-i="${i}">${t}</button>`).join('')+H.filter(h=>!IDEAS.some(z=>z[0]===h.n)).map(h=>`<button class="pill sel" data-n="${esc(h.n)}">${esc(h.n)}</button>`).join(''));
-  const w=x.w||0;$('#wn').textContent=w;$('#lvl').style.transform=`translate(${w%2?-41:0}px,${172-Math.min(8,w)*18.500}px)`;
+  const w=x.w||0;$('#wn').textContent=w;const wg=$('#water-glass'),wl=$('#wg-level');if(wg)wg.classList.toggle('has-water',w>0);if(wl){const ty=w<=0?154:Math.max(20,144-Math.min(8,w)*15);wl.style.transform=`translateY(${ty}px)`;wl.style.opacity=w<=0?'0':'1'}
   const T=x.t||[{},{},{}];$('#t3n').textContent=T.filter(t=>t.d).length+' of 3';
   if(!($('#todos').contains(document.activeElement)&&document.activeElement.type==='text'))$('#todos').innerHTML=[0,1,2].map(i=>`<div class="todo"><input class="tick" type="checkbox" id="tk${i}" ${T[i]?.d?'checked':''} aria-label="Done"><input type="text" id="tt${i}" maxlength="60" value="${esc(T[i]?.x)}" placeholder="${['The big one','Then this','And this'][i]}" aria-label="Task ${i+1}"></div>`).join('');
   $('#sleep').value=x.s||0;$('#sleep').style.setProperty('--p',(x.s||0)/12*100+'%');$('#sv').textContent=x.s?x.s+' hours':'';html($('#moods'),MOOD.map(([t,i],k)=>`<button class="pill${x.m===k?' sel':''}" aria-pressed="${x.m===k}" aria-label="${t}" data-m="${k}">${ico(i)}</button>`).join(''));$('#mv').textContent=x.m!=null?MOOD[x.m][0]:'';
@@ -5021,7 +5189,7 @@ function paint(){City(c=>{const T=D.target||{},S=savedTotal(),p=view==='today'?s
 function draw(){VIEWS[view]();paint()}
 function thumb(){const a=$('#tabs a[aria-current]');if(!a)return;const t=$('#thumb');t.style.width=a.offsetWidth+'px';t.style.transform=`translateX(${a.offsetLeft}px)`}
 function go(v){view=VIEWS[v]?v:'today';lit=false;if(focusCity){focusCity=false;clearTimeout(focusT);document.body.classList.remove('city-focus');$('#sky')?.classList.remove('on-win')}for(const k in VIEWS)$('#v-'+k).hidden=k!==view;$$('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view));thumb();draw();if(view==='money'&&window.BudgetBridge)window.BudgetBridge.onShow();scrollTo(0,0)}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&focusCity)setCityFocus(false)});addEventListener('hashchange',()=>go(location.hash.slice(1)));addEventListener('resize',thumb);addEventListener('city',()=>{paint()});addEventListener('resize',()=>view==='money'&&VIEWS.money());document.fonts?.ready.then(thumb);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&focusCity)setCityFocus(false);if((e.key==='Enter'||e.key===' ')&&e.target?.closest?.('[data-medpill]')){e.preventDefault();e.target.closest('[data-medpill]').click()}});addEventListener('hashchange',()=>go(location.hash.slice(1)));addEventListener('resize',thumb);addEventListener('city',()=>{paint()});addEventListener('resize',()=>view==='money'&&VIEWS.money());document.fonts?.ready.then(thumb);
 
 /* edges bend what is behind them, like a real lens. Chromium only, other browsers keep plain frosted glass */
 if(navigator.userAgentData?.brands?.some(b=>b.brand==='Chromium')&&innerWidth>700){const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('width',0);sv.setAttribute('height',0);sv.style.position='absolute';document.body.append(sv);let id=0;
@@ -5050,7 +5218,8 @@ document.addEventListener('click',e=>{if(inBudget(e.target))return;const t=e.tar
  else if(q('#edit')){$('#editor').hidden=!$('#editor').hidden;$('#edit').textContent=$('#editor').hidden?'Edit':'Done';draw()}
  else if(q('#prev')||q('#next')){const d=dt(sel);d.setDate(d.getDate()+(q('#next')?1:-1));setSel(toIso(d));draw()}
  else if(q('#mprev')||q('#mnext')){const d=dt(sel);d.setDate(d.getDate()+(q('#mnext')?1:-1));setSel(toIso(d));draw()}
- else if(q('#wadd')){setDay({w:Math.min(20,(day(sel).w||0)+1)});draw()}else if(q('#wsub')){setDay({w:Math.max(0,(day(sel).w||0)-1)});draw()}
+ else if(q('#wadd')){setDay({w:Math.min(20,(day(sel).w||0)+1)});draw();const wg=$('#water-glass');if(wg){wg.classList.remove('is-pouring');void wg.offsetWidth;wg.classList.add('is-pouring');clearTimeout(window.__wgPourT);window.__wgPourT=setTimeout(()=>wg.classList.remove('is-pouring'),720)}}else if(q('#wsub')){setDay({w:Math.max(0,(day(sel).w||0)-1)});draw()}
+ else if(b=q('[data-medpill]')){const cur={...(day(sel).med||{})};const k=b.dataset.medpill;const next=b.dataset.medtaken!=='1';if(next){cur[k]={taken:true,at:Date.now(),name:b.dataset.medname||'',dosage:b.dataset.meddose||'',time:b.dataset.medtime||''};window.__medPopKey=k}else{delete cur[k]}setDay({med:cur});renderMeds()}
  else if(b=q('#moods .pill')){setDay({m:day(sel).m===+b.dataset.m?null:+b.dataset.m});draw()}
  else if(b=q('#months .pill')){mon=+b.dataset.m;setSel(iso(mon,1,yr));draw()}
  else if(q('#cprevy')||q('#cnexty')){const ny=yr+(q('#cnexty')?1:-1);setSel(iso(mon,1,ny));draw()}
@@ -5076,7 +5245,7 @@ document.addEventListener('click',e=>{if(inBudget(e.target))return;const t=e.tar
    }
  }});
 document.addEventListener('change',e=>{if(inBudget(e.target))return;const t=e.target;
- if(t.dataset.medchk){const cur={...(day(sel).med||{})};const k=t.dataset.medchk;if(t.checked){cur[k]={taken:true,at:Date.now(),name:t.dataset.medname||'',dosage:t.dataset.meddose||'',time:t.dataset.medtime||''}}else{delete cur[k]}setDay({med:cur});renderMeds()}
+ if(t.dataset.medchk){const cur={...(day(sel).med||{})};const k=t.dataset.medchk;if(t.checked){cur[k]={taken:true,at:Date.now(),name:t.dataset.medname||'',dosage:t.dataset.meddose||'',time:t.dataset.medtime||''};window.__medPopKey=k}else{delete cur[k]}setDay({med:cur});renderMeds()}
  else if(t.id==='med-freq'){if(t.value!=='multi'&&medDraftTimes.length>1)medDraftTimes=[medDraftTimes[0]];if(t.value==='multi'&&medDraftTimes.length<2)medDraftTimes=[medDraftTimes[0]||'09:00','21:00'];renderMedEditor()}
  else if(t.dataset.medti!==undefined){const i=+t.dataset.medti;if(t.value)medDraftTimes[i]=t.value}
  else if(/^tk\d/.test(t.id))top3();else if(t.dataset.g)step(t.dataset.g,+t.dataset.i)});
@@ -5107,39 +5276,88 @@ function sample(){real=D;demo=true;D={};today='2027-03-18';yr=2027;ALL=buildYear
  where('Sample data. Nothing here is saved.');$('#sample').textContent='Back to my planner';$('#editor').hidden=true;$('#edit').textContent='Edit';gopen=mopen=medit=false;go(view)}
 function unsample(){demo=false;D=real;today=T0;yr=+T0.slice(0,4);ALL=buildYear(yr);sel=T0;mon=+T0.slice(5,7)-1;$('#sample').textContent='See it with sample data';ready();go(view)}
 const ready=()=>where(store?'Synced to your Google account across devices.':'Saved in this browser only.');
-let _plannerUnsub=null,_plannerMigrated=false,_bridgeConnected=false;
+let _plannerUnsub=null,_plannerMigrated=false,_bridgeConnected=false,_dirtySyncBusy=false,_lastPullAt=0,_activeAuth=null;
 try{D=JSON.parse(localStorage.getItem('plan2027'))||{}}catch{}
 where('Opening your planner…');go(location.hash.slice(1)||'today');
+async function syncPendingPlanner(authInfo,colRef,serverSnap){
+  if(!authInfo||!colRef||_dirtySyncBusy)return false;
+  let localData={};try{localData=JSON.parse(localStorage.getItem('plan2027'))||{}}catch{}
+  const dirty=loadDirty();
+  const toPush=[];
+  if(serverSnap&&serverSnap.empty&&!_plannerMigrated){
+    _plannerMigrated=true;
+    Object.keys(localData).forEach(k=>{if(!toPush.includes(k))toPush.push(k)});
+  }
+  dirty.forEach(k=>{if(!pend[k]&&!toPush.includes(k))toPush.push(k)});
+  if(serverSnap&&!serverSnap.hasMedsDoc&&localData.meds&&Array.isArray(localData.meds.list)&&localData.meds.list.length>0&&!toPush.includes('meds')){
+    toPush.push('meds');
+  }
+  if(!toPush.length)return false;
+  _dirtySyncBusy=true;
+  try{
+    const batch=authInfo.writeBatch(authInfo.db);
+    toPush.forEach(k=>{
+      const val=localData[k]!==undefined?localData[k]:(demo?real:D)[k];
+      const ref=authInfo.doc(colRef,k);
+      if(val===undefined)batch.delete(ref);
+      else batch.set(ref,cleanForDb(val));
+    });
+    await batch.commit();
+    const s=loadDirty();toPush.forEach(k=>s.delete(k));saveDirty(s);
+    return true;
+  }catch(err){
+    console.error('Planner sync push failed:',err);
+    where('Could not sync planner right now. Will retry when online.');
+    return false;
+  }finally{_dirtySyncBusy=false}
+}
+async function pullPlannerNow(force=false){
+  if(!_activeAuth||demo)return;
+  const now=Date.now();if(!force&&now-_lastPullAt<12000)return;
+  _lastPullAt=now;
+  try{
+    const colRef=_activeAuth.collection(_activeAuth.db,'users',_activeAuth.uid,'planner');
+    await syncPendingPlanner(_activeAuth,colRef,null);
+    if(!_activeAuth.getDocs)return;
+    const snap=await _activeAuth.getDocs(colRef);
+    const N={};snap.forEach(ds=>{N[ds.id]=ds.data()});
+    const dirty=loadDirty();
+    Object.keys(pend).forEach(k=>{if(D[k]!==undefined)N[k]=D[k];else delete N[k]});
+    dirty.forEach(k=>{if(D[k]!==undefined)N[k]=D[k];else delete N[k]});
+    D=N;saveLocalPlanner();
+    if(!/^(text|textarea)$/.test(document.activeElement?.type||'')&&!inBudget(document.activeElement))draw();
+    ready();
+  }catch(err){console.warn('Planner pull skipped:',err)}
+}
 function connectBridge(){
   if(_bridgeConnected||!window.BudgetBridge)return;
   _bridgeConnected=true;
   window.addEventListener('bt-day-change',ev=>{const ds=ev.detail;if(!demo&&/^\d{4}-\d{2}-\d{2}$/.test(String(ds||''))&&ds!==sel){setSel(ds,true);draw()}});
+  window.addEventListener('online',()=>pullPlannerNow(true));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullPlannerNow(false)});
   window.BudgetBridge.subscribe(()=>{if(!demo&&(view==='money'||window.City))draw()});
   if(!demo&&sel)window.BudgetBridge.setSelectedDate?.(sel,{auto:true});
   window.BudgetBridge.onAuthChange(async(authInfo)=>{
     if(_plannerUnsub){_plannerUnsub();_plannerUnsub=null}
+    _activeAuth=authInfo||null;
     if(!authInfo){store=null;_plannerMigrated=false;if(!demo)D={};ready();return}
-    store={db:authInfo.db,uid:authInfo.uid,doc:authInfo.doc,collection:authInfo.collection,setDoc:authInfo.setDoc,deleteDoc:authInfo.deleteDoc,writeBatch:authInfo.writeBatch};
+    store={db:authInfo.db,uid:authInfo.uid,doc:authInfo.doc,collection:authInfo.collection,setDoc:authInfo.setDoc,deleteDoc:authInfo.deleteDoc,writeBatch:authInfo.writeBatch,getDocs:authInfo.getDocs};
     const colRef=authInfo.collection(authInfo.db,'users',authInfo.uid,'planner');
     _plannerUnsub=authInfo.onSnapshot(colRef,async(snap)=>{
       const N={};snap.forEach(ds=>{N[ds.id]=ds.data()});
       const base=demo?real:D;
-      Object.keys(pend).forEach(k=>{if(base[k]!==undefined)N[k]=base[k];else delete N[k]});
-      if(!snap.metadata?.fromCache&&snap.empty&&!_plannerMigrated){
-        _plannerMigrated=true;
-        let localData={};try{localData=JSON.parse(localStorage.getItem('plan2027'))||{}}catch{}
-        const keys=Object.keys(localData);
-        if(keys.length>0){
-          try{
-            const batch=authInfo.writeBatch(authInfo.db);
-            keys.forEach(k=>{batch.set(authInfo.doc(colRef,k),localData[k])});
-            await batch.commit();
-            return;
-          }catch(err){console.error('Planner migration error:',err)}
-        }
+      const dirty=loadDirty();
+      let localData={};try{localData=JSON.parse(localStorage.getItem('plan2027'))||{}}catch{}
+      if(!snap.metadata?.fromCache){
+        const hasMedsDoc=Object.prototype.hasOwnProperty.call(N,'meds');
+        const pushed=await syncPendingPlanner(authInfo,colRef,{empty:snap.empty,hasMedsDoc});
+        if(pushed)return;
       }
+      // Keep any unsynced local changes (including deletes) from being overwritten before they upload
+      dirty.forEach(k=>{if(localData[k]!==undefined)N[k]=localData[k];else if(base[k]!==undefined)N[k]=base[k];else delete N[k]});
+      Object.keys(pend).forEach(k=>{if(base[k]!==undefined)N[k]=base[k];else delete N[k]});
       if(demo)real=N;
-      else{D=N;try{localStorage.setItem('plan2027',JSON.stringify(D))}catch{};if(!/^(text|textarea)$/.test(document.activeElement?.type||'')&&!inBudget(document.activeElement))draw()}
+      else{D=N;saveLocalPlanner();if(!/^(text|textarea)$/.test(document.activeElement?.type||'')&&!inBudget(document.activeElement))draw()}
       if(!snap.metadata?.fromCache&&!demo)ready();
     },(err)=>{console.error('Planner snapshot error:',err);where('Could not sync planner right now. Check Firestore rules.')});
   });
