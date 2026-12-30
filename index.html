@@ -2651,7 +2651,19 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 <style id="bt-frosted-glass">
 
 
-/* Available month pills inside Money tab flow ribbon card */
+/* Shared footer email display */
+#foot .foot-email {
+    flex-basis: 100%;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink2);
+    letter-spacing: -0.01em;
+    opacity: 0.9;
+    margin-top: 2px;
+}
+#foot .foot-email[hidden] { display: none !important; }
+
+/* Available month quick-jump pills inside Money tab flow ribbon card */
 .bt-flow-months {
     display: flex;
     align-items: center;
@@ -2659,27 +2671,20 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
     flex-wrap: wrap;
     margin-bottom: 14px;
 }
+.bt-flow-months[hidden] { display: none !important; }
 .bt-flow-months .pill {
     min-height: 32px;
     padding: 0 12px;
     font-size: 13px;
     border-radius: 16px;
 }
-.bt-flow-months .bt-mnav {
-    min-height: 32px;
-    width: 32px;
-    padding: 0;
-    display: grid;
-    place-items: center;
-    font-size: 14px;
-    border-radius: 50%;
-}
-.bt-flow-months .bt-mlbl {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink2);
-    padding: 0 4px;
-    white-space: nowrap;
+#v-money .head > div:first-child { flex: 0 1 auto; }
+#v-money .head h1 i { font-size: clamp(24px, 2.8vw, 38px); vertical-align: middle; margin-left: 6px; }
+#budget-tracker-root .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 /* ===== Auth Gate (floating frosted glass over the live 3D city) ===== */
@@ -3314,7 +3319,7 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
 #mt{display:grid;grid-template-columns:minmax(0,1.200fr) minmax(0,1fr) auto;gap:8px;margin-top:18px}
 @media(max-width:620px){#mf,#mt{grid-template-columns:1fr 1fr}.save{grid-template-columns:1fr}.fin span{font-size:14px}.fin b{font-size:20px}.cat{gap:9px}.cat.left b{font-size:23px}}
 </style>
-<section id="v-money" hidden><div class="view"><div class="side" style="grid-template-columns:minmax(0,.72fr) minmax(0,1fr);flex:0 0 auto"><div class="head" style="align-self:start"><div><h1>Money</h1><p id="msub"></p></div></div><div class="mright">
+<section id="v-money" hidden><div class="view"><div class="side" style="grid-template-columns:minmax(0,.72fr) minmax(0,1fr);flex:0 0 auto"><div class="head" style="align-self:start"><div><h1 id="mtitle">Money</h1><p id="msub"></p></div><div class="step"><button class="pill" id="mprev" aria-label="Previous month"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="mnext" aria-label="Next month"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div class="mright">
   <div class="glass card rise" style="padding:22px 28px"><div class="save"><div><p style="font-weight:500;font-size:17px;color:var(--ink2)" id="mname"></p><div class="num big" id="msum">€0</div></div><div class="facts" id="facts"></div></div><div class="adds" id="adds" style="margin-top:14px"></div><form id="mt"><input class="field" id="mtn" maxlength="32" placeholder="Saving for" aria-label="Saving for"><input class="field" id="mta" inputmode="decimal" placeholder="Amount you need" aria-label="Target amount"><button class="btn">Save goal</button></form></div>
   <div class="glass card rise" style="padding:22px 28px"><header style="margin-bottom:10px"><h2 id="kept" style="font-size:25px;letter-spacing:-.03em"></h2><button class="pill" id="mlist">Edit list</button></header><div class="bt-flow-months" id="btFlowMonths"></div><div class="flow" id="flow"></div><div id="ents" hidden></div><form id="mf"><input class="field" id="ml" maxlength="40" placeholder="What for" aria-label="What for"><input class="field" id="ma" inputmode="decimal" placeholder="Amount" aria-label="Amount"><button class="btn" value="out">Money out</button><button class="pill" value="in">Money in</button></form></div></div></div>
 <div id="budget-tracker-root">
@@ -3327,14 +3332,7 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
                     <p>Your 50/30/20 plan, month by month.</p>
                 </div>
                 <div class="header-actions">
-                    <div class="month-picker-container">
-                        <label for="selectedMonthInput" class="month-label">Active Month</label>
-                        <div style="display:flex; gap:4px; align-items:center;">
-                            <button type="button" class="month-step" onclick="stepMonth(-1)" aria-label="Previous month" title="Previous month">◀</button>
-                            <input type="month" id="selectedMonthInput" class="month-input">
-                            <button type="button" class="month-step" onclick="stepMonth(1)" aria-label="Next month" title="Next month">▶</button>
-                        </div>
-                    </div>
+                    <input type="month" id="selectedMonthInput" class="month-input" hidden aria-hidden="true">
                     <button type="button" id="headerUploadBtn" class="btn-primary" style="height: 34px; gap: 6px;">
                         <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
                             <path
@@ -3344,8 +3342,6 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
                     </button>
                     <button type="button" id="headerCopyBtn" onclick="openCopyModal()" style="height: 34px; border: 1px solid var(--color-border-muted);" title="Copy transactions from another month">📋 Copy from month</button>
                     <input type="file" id="paypalFileInput" accept=".csv,text/csv" style="display: none;">
-                    <button id="logoutBtn"
-                        style="background: transparent; border: 1px solid var(--color-border-muted);">Sign Out</button>
                 </div>
             </header>
 
@@ -4198,7 +4194,7 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
 </style>
 <section id="v-year" hidden><div class="view"><div class="head"><div><h1 id="ytitle">Your year</h1><p id="ysub">365 windows. One for every day.</p></div><div class="step"><button class="pill" id="yprev" aria-label="Previous year"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="ynext" aria-label="Next year"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="btn" id="full" style="margin:0 0 6px auto">See the whole city lit</button></div>
   <div class="dock"><div class="glass card stat rise"><span class="num" id="s1"></span><p>windows lit</p></div><div class="glass card stat rise"><span class="num" id="s2"></span><p>days in a row</p></div><div class="glass card stat rise"><span class="num" id="s3"></span><p>best streak</p></div><div class="glass card rise" id="bars"></div></div></div></section>
-<div id="foot"><span id="where"></span><button class="pill" id="sample">See it with sample data</button><button class="pill" id="footSignOut" hidden>Sign out</button></div>
+<div id="foot"><span id="where"></span><button class="pill" id="sample">See it with sample data</button><button class="pill" id="footSignOut" hidden>Sign out</button><span id="footEmail" class="foot-email" hidden></span></div>
 </main>
 <div id="toast" class="glass" role="status" hidden><span></span><button class="btn">Undo</button></div>
 
@@ -4727,11 +4723,16 @@ const VIEWS={today(){const d=dt(sel),x=day(sel),H=habs(),n=Object.values(x.h||{}
     const mk=bs.selectedMonthKey||today.slice(0,7);
     const [yy,mm]=mk.split('-').map(Number);
     mLabel=(M[(mm||1)-1]||M[0])+' '+(yy||'');
+    html($('#mtitle'),`Money <i>${mLabel}</i>`);
     if(fmBar){
       const avail=Array.isArray(bs.availableMonths)?bs.availableMonths:[];
-      const pills=avail.map(k=>{const[ky,km]=k.split('-').map(Number);const lbl=(M[(km||1)-1]||'').slice(0,3)+' '+ky;return`<button class="pill${k===mk?' sel':''}" type="button" data-btmon="${esc(k)}">${lbl}</button>`}).join('');
-      fmBar.hidden=false;
-      html(fmBar,`<button class="pill bt-mnav" type="button" data-btstep="-1" aria-label="Previous month">‹</button><span class="bt-mlbl">${mLabel}</span><button class="pill bt-mnav" type="button" data-btstep="1" aria-label="Next month">›</button>${pills}`);
+      if(avail.length>1){
+        const pills=avail.map(k=>{const[ky,km]=k.split('-').map(Number);const lbl=(M[(km||1)-1]||'').slice(0,3)+' '+ky;return`<button class="pill${k===mk?' sel':''}" type="button" data-btmon="${esc(k)}">${lbl}</button>`}).join('');
+        fmBar.hidden=false;
+        html(fmBar,pills);
+      }else{
+        fmBar.hidden=true;
+      }
     }
     inn=parseFloat(bs.monthIncome)||0;
     const btEntries=(bs.monthTxs||[]).map(tx=>({id:tx.id,x:(tx.category||tx.note||'Other'),a:-(parseFloat(tx.amount)||0),d:tx.date,o:tx.createdAt||0,isBt:true,txType:tx.type}));
@@ -4741,6 +4742,7 @@ const VIEWS={today(){const d=dt(sel),x=day(sel),H=habs(),n=Object.values(x.h||{}
   }else{
     if(fmBar)fmBar.hidden=true;
     const m=dt(today).getMonth();mLabel=M[m];
+    html($('#mtitle'),`Money <i>${mLabel}</i>`);
     E=list('ent-').filter(e=>+e.d.slice(5,7)-1===m);inn=E.filter(e=>e.a>0).reduce((s,e)=>s+e.a,0);out=-E.filter(e=>e.a<0).reduce((s,e)=>s+e.a,0);left=inn-out;
   }
   $('#kept').textContent=!E.length?`${mLabel}: where does it go?`:left>=0?`You kept ${btMoney(left)} of ${btMoney(inn)}`:`You spent ${btMoney(-left)} more than came in`;$('#mlist').hidden=!E.length;$('#mlist').textContent=mopen?'See the picture':'Edit list';$('#ents').hidden=!mopen;$('#flow').hidden=mopen;
@@ -4773,6 +4775,7 @@ document.addEventListener('click',e=>{if(inBudget(e.target))return;const t=e.tar
  else if(b=q('#pick .pill')){const H=[...habs()],n=b.dataset.n,i=H.findIndex(h=>h.n===n);if(i>=0)H.splice(i,1);else if(H.length<5)H.push({id:uid(),n,i:b.dataset.i||'star'});put('prefs',{...prefs(),habits:H});draw()}
  else if(q('#edit')){$('#editor').hidden=!$('#editor').hidden;$('#edit').textContent=$('#editor').hidden?'Edit':'Done';draw()}
  else if(q('#prev')||q('#next')){const d=dt(sel);d.setDate(d.getDate()+(q('#next')?1:-1));setSel(toIso(d));draw()}
+ else if(q('#mprev')||q('#mnext')){if(!demo&&window.BudgetBridge)window.BudgetBridge.stepMonth(q('#mnext')?1:-1);else{const d=dt(today);d.setMonth(d.getMonth()+(q('#mnext')?1:-1));today=toIso(d);setSel(today);draw()}}
  else if(q('#wadd')){setDay({w:Math.min(20,(day(sel).w||0)+1)});draw()}else if(q('#wsub')){setDay({w:Math.max(0,(day(sel).w||0)-1)});draw()}
  else if(b=q('#moods .pill')){setDay({m:day(sel).m===+b.dataset.m?null:+b.dataset.m});draw()}
  else if(b=q('#months .pill')){mon=+b.dataset.m;sel=iso(mon,1,yr);draw()}
@@ -5391,18 +5394,17 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                     });
                 }
 
-                document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
-
                 const _footOutBtn = document.getElementById('footSignOut');
                 if (_footOutBtn) _footOutBtn.addEventListener('click', () => signOut(auth));
 
                 onAuthStateChanged(auth, async (user) => {
+                    const footEmailEl = document.getElementById('footEmail');
                     if (user) {
                         currentUser = user;
-                        const logoutBtn = document.getElementById('logoutBtn');
-                        if (logoutBtn && user.email) {
-                            logoutBtn.textContent = `Sign Out (${user.email.split('@')[0]})`;
-                            logoutBtn.title = `Signed in as ${user.email}`;
+                        if (footEmailEl) {
+                            footEmailEl.textContent = user.email || '';
+                            footEmailEl.title = user.email ? `Signed in as ${user.email}` : '';
+                            footEmailEl.hidden = !user.email;
                         }
                         loginScreen.style.display = 'none';
                         appContainer.style.display = 'flex';
@@ -5412,8 +5414,11 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                         _btEmitChange();
                     } else {
                         currentUser = null;
-                        const logoutBtn = document.getElementById('logoutBtn');
-                        if (logoutBtn) logoutBtn.textContent = 'Sign Out';
+                        if (footEmailEl) {
+                            footEmailEl.textContent = '';
+                            footEmailEl.title = '';
+                            footEmailEl.hidden = true;
+                        }
                         appContainer.style.display = 'none';
                         _btSetAppVisible(false);
                         _btEmitAuth(null);
