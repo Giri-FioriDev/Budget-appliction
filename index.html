@@ -4278,6 +4278,275 @@ body.import-modal-open {
     }
 }
 
+/* Amount Calculator (#amountCalculatorModal): frosted glass theme, safe padding so rounded corners never clip buttons */
+#amountCalculatorModal.modal-overlay {
+    box-sizing: border-box !important;
+    position: fixed !important;
+    inset: 0 !important;
+    overflow: hidden !important;
+    overscroll-behavior: contain !important;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 75 !important;
+}
+#amountCalculatorModal .calc-modal-container {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 392px !important;
+    max-height: calc(100vh - 32px) !important;
+    max-height: calc(100dvh - max(32px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 20px)) !important;
+    border-radius: 26px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+}
+#amountCalculatorModal .calc-modal-header {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 18px 20px 12px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .16) !important;
+    box-sizing: border-box !important;
+}
+#amountCalculatorModal .calc-header-info {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+}
+#amountCalculatorModal .calc-header-title-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+#amountCalculatorModal .calc-badge-icon {
+    font-size: 1.15rem !important;
+    line-height: 1 !important;
+}
+#amountCalculatorModal #calcModalTitle {
+    font-size: 1.08rem !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    color: #f5f7ff !important;
+    line-height: 1.2 !important;
+}
+#amountCalculatorModal .calc-target-badge {
+    align-self: flex-start !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    padding: 3px 9px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, .12) !important;
+    border: 1px solid rgba(255, 255, 255, .2) !important;
+    color: rgba(245, 247, 255, .86) !important;
+}
+#amountCalculatorModal .modal-close-btn {
+    flex: 0 0 auto !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(255, 255, 255, .18) !important;
+    background: rgba(255, 255, 255, .08) !important;
+    color: rgba(245, 247, 255, .88) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 15px !important;
+    cursor: pointer !important;
+}
+#amountCalculatorModal .modal-close-btn:hover {
+    background: rgba(255, 255, 255, .18) !important;
+    color: #ffffff !important;
+}
+#amountCalculatorModal .calc-modal-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    padding: 14px 20px 16px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    box-sizing: border-box !important;
+}
+#amountCalculatorModal .calc-screen {
+    background: rgba(8, 14, 40, .34) !important;
+    border: 1px solid rgba(255, 255, 255, .18) !important;
+    border-radius: 18px !important;
+    padding: 12px 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    box-shadow: inset 0 2px 6px rgba(4, 8, 30, .35) !important;
+    box-sizing: border-box !important;
+}
+#amountCalculatorModal .calc-expression-input {
+    width: 100% !important;
+    min-width: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: rgba(245, 247, 255, .78) !important;
+    font-size: 15px !important;
+    text-align: right !important;
+    padding: 2px 0 !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+}
+#amountCalculatorModal .calc-expression-input::placeholder {
+    color: rgba(245, 247, 255, .42) !important;
+}
+#amountCalculatorModal .calc-result-row {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+}
+#amountCalculatorModal .calc-currency-prefix {
+    font-size: 1.2rem !important;
+    font-weight: 600 !important;
+    color: rgba(245, 247, 255, .68) !important;
+}
+#amountCalculatorModal .calc-result {
+    font-size: 2rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1.1 !important;
+    color: #ffffff !important;
+    font-variant-numeric: tabular-nums !important;
+}
+#amountCalculatorModal .calc-presets-row {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+}
+#amountCalculatorModal .calc-preset-btn {
+    min-height: 36px !important;
+    padding: 0 4px !important;
+    border-radius: 11px !important;
+    border: 1px solid rgba(255, 255, 255, .18) !important;
+    background: rgba(255, 255, 255, .1) !important;
+    color: #f5f7ff !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: transform .12s ease, background .16s ease !important;
+}
+#amountCalculatorModal .calc-preset-btn:hover {
+    background: rgba(255, 255, 255, .2) !important;
+}
+#amountCalculatorModal .calc-preset-btn:active {
+    transform: scale(0.95) !important;
+}
+#amountCalculatorModal .calc-keypad {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+}
+#amountCalculatorModal .calc-key-btn {
+    min-height: 50px !important;
+    padding: 0 !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(255, 255, 255, .16) !important;
+    font-size: 1.18rem !important;
+    font-weight: 600 !important;
+    color: #f5f7ff !important;
+    background: rgba(255, 255, 255, .1) !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: transform .1s ease, background .14s ease !important;
+    -webkit-tap-highlight-color: transparent;
+}
+#amountCalculatorModal .calc-key-btn:hover {
+    background: rgba(255, 255, 255, .2) !important;
+}
+#amountCalculatorModal .calc-key-btn:active {
+    transform: scale(0.94) !important;
+}
+#amountCalculatorModal .calc-key-func {
+    background: rgba(156, 196, 255, .14) !important;
+    border-color: rgba(156, 196, 255, .26) !important;
+    color: #e4eeff !important;
+}
+#amountCalculatorModal .calc-key-op {
+    background: rgba(255, 208, 138, .22) !important;
+    border-color: rgba(255, 208, 138, .42) !important;
+    color: #ffe8c2 !important;
+    font-size: 1.32rem !important;
+}
+#amountCalculatorModal .calc-key-clear {
+    background: rgba(248, 81, 73, .22) !important;
+    border-color: rgba(248, 81, 73, .42) !important;
+    color: #ffd0ce !important;
+}
+#amountCalculatorModal .calc-modal-footer {
+    flex: 0 0 auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) !important;
+    gap: 10px !important;
+    padding: 14px 20px 18px !important;
+    border-top: 1px solid rgba(255, 255, 255, .16) !important;
+    box-sizing: border-box !important;
+}
+#amountCalculatorModal .calc-footer-btn-cancel,
+#amountCalculatorModal .calc-footer-btn-apply {
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 0 12px !important;
+    border-radius: 14px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+}
+#amountCalculatorModal .calc-footer-btn-cancel {
+    background: rgba(255, 255, 255, .12) !important;
+    border: 1px solid rgba(255, 255, 255, .24) !important;
+    color: #f5f7ff !important;
+}
+#amountCalculatorModal .calc-footer-btn-apply {
+    background: rgba(255, 255, 255, .95) !important;
+    border: 1px solid #ffffff !important;
+    color: #101733 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+@media (max-width: 420px) {
+    #amountCalculatorModal.modal-overlay {
+        padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+    }
+    #amountCalculatorModal .calc-modal-container {
+        border-radius: 22px !important;
+        max-height: calc(100vh - 20px) !important;
+        max-height: calc(100dvh - max(20px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 12px)) !important;
+    }
+    #amountCalculatorModal .calc-modal-header {
+        padding: 14px 16px 10px !important;
+    }
+    #amountCalculatorModal .calc-modal-body {
+        padding: 12px 16px 12px !important;
+        gap: 10px !important;
+    }
+    #amountCalculatorModal .calc-key-btn {
+        min-height: 46px !important;
+        border-radius: 12px !important;
+    }
+    #amountCalculatorModal .calc-modal-footer {
+        padding: 12px 16px 16px !important;
+        gap: 8px !important;
+    }
+}
+
 </style>
 </head>
 <body>
@@ -5942,7 +6211,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                 <!-- Calculator Screen -->
                 <div class="calc-screen">
                     <div class="calc-expression-row">
-                        <input type="text" id="calcExpressionInput" class="calc-expression-input" placeholder="Type calculation or use keypad..." autocomplete="off" spellcheck="false" oninput="calcHandleInputEvent(event)">
+                        <input type="text" id="calcExpressionInput" class="calc-expression-input" inputmode="none" placeholder="Tap keypad or type..." autocomplete="off" spellcheck="false" oninput="calcHandleInputEvent(event)">
                     </div>
                     <div class="calc-result-row">
                         <span class="calc-currency-prefix curr-symbol">€</span>
@@ -9064,227 +9333,6 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
 
         function parsePayPalCSV(text) {
             if (!text) return [];
-            if (text.charCodeAt(0) === 0xFEFF) {
-                text = text.slice(1);
-            }
-            const rows = [];
-            let row = [];
-            let inQuotes = false;
-            let field = '';
-
-            for (let i = 0; i < text.length; i++) {
-                const c = text[i];
-                const next = text[i + 1];
-
-                if (c === '"') {
-                    if (inQuotes && next === '"') {
-                        field += '"';
-                        i++;
-                    } else {
-                        inQuotes = !inQuotes;
-                    }
-                } else if (c === ',' && !inQuotes) {
-                    row.push(field);
-                    field = '';
-                } else if ((c === '\r' || c === '\n') && !inQuotes) {
-                    if (c === '\r' && next === '\n') i++;
-                    row.push(field);
-                    field = '';
-                    if (row.length > 1 || (row.length === 1 && row[0] !== '')) {
-                        rows.push(row);
-                    }
-                    row = [];
-                } else {
-                    field += c;
-                }
-            }
-            if (row.length > 0 || field !== '') {
-                row.push(field);
-                if (row.length > 1 || (row.length === 1 && row[0] !== '')) {
-                    rows.push(row);
-                }
-            }
-
-            if (rows.length < 2) return [];
-
-            const headers = rows[0].map(h => h.trim().replace(/^[\uFEFF\s]+/, ''));
-            const findCol = (...candidates) => {
-                for (const c of candidates) {
-                    const idx = headers.findIndex(h => h.toLowerCase() === c.toLowerCase());
-                    if (idx !== -1) return idx;
-                }
-                for (const c of candidates) {
-                    const idx = headers.findIndex(h => h.toLowerCase().includes(c.toLowerCase()));
-                    if (idx !== -1) return idx;
-                }
-                return -1;
-            };
-
-            const dateIdx = findCol('Date', 'Datum');
-            const grossIdx = findCol('Gross', 'Brutto', 'Amount', 'Betrag', 'Net', 'Netto');
-
-            if (dateIdx === -1 || grossIdx === -1) {
-                throw new Error("Invalid CSV format: Missing 'Date' or 'Gross' columns.");
-            }
-
-            const nameIdx = findCol('Name', 'Empfänger', 'Absender', 'To', 'From', 'Merchant', 'Payee');
-            const descIdx = findCol('Description', 'Type', 'Typ', 'Beschreibung', 'Transaction Type', 'Action', 'Aktion');
-            const statusIdx = findCol('Status', 'Transaction Status', 'Status / Zustand');
-            const balanceImpactIdx = findCol('Balance Impact', 'Impact', 'Guthabenwirkung');
-            const txnIdIdx = findCol('Transaction ID', 'Transaktionscode', 'Txn ID');
-            const emailIdx = findCol('From Email Address', 'Absender-E-Mail-Adresse', 'Email', 'E-Mail', 'To Email Address');
-
-            const parseDate = (dStr) => {
-                const trimmed = (dStr || '').trim();
-                if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-                const ymdMatch = trimmed.match(/^(\d{4})[\/\.](\d{1,2})[\/\.](\d{1,2})$/);
-                if (ymdMatch) {
-                    const [, y, m, d] = ymdMatch;
-                    return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
-                }
-                const dmyMatch = trimmed.match(/^(\d{1,2})[\/\.](\d{1,2})[\/\.](\d{4})$/);
-                if (dmyMatch) {
-                    const [, d, m, y] = dmyMatch;
-                    return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
-                }
-                return trimmed;
-            };
-
-            const parseAmount = (amtStr) => {
-                if (!amtStr) return { value: 0, isNegative: false };
-                let s = amtStr.trim().replace(/['"$\s€£₹]/g, '');
-                const isNegative = s.startsWith('-') || /^\(.*\)$/.test(s);
-                s = s.replace(/^[+-]/, '').replace(/[()]/g, '');
-                if (s.includes(',') && !s.includes('.')) {
-                    s = s.replace(',', '.');
-                } else if (s.includes('.') && s.includes(',')) {
-                    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-                        s = s.replace(/\./g, '').replace(',', '.');
-                    } else {
-                        s = s.replace(/,/g, '');
-                    }
-                }
-                const val = parseFloat(s);
-                const absVal = isNaN(val) ? 0 : Math.abs(val);
-                return {
-                    value: absVal,
-                    isNegative: isNegative
-                };
-            };
-
-            const ignoredDescRegex = /hold|reservierung|autorisierung|reversal|rücknahme|aufhebung|deposit|einzahlung|aufladung|bank transfer|transfer to bank|transfer from bank|withdrawal|auszahlung|currency conversion|währungsumrechnung/i;
-            const invalidStatusRegex = /pending|denied|failed|cancelled|canceled|reversed|abgelehnt|storniert|offen/i;
-
-            const results = [];
-            const seenTxnIds = new Set();
-
-            for (let i = 1; i < rows.length; i++) {
-                const r = rows[i];
-                const status = statusIdx !== -1 ? (r[statusIdx] || '').trim() : '';
-                const desc = descIdx !== -1 ? (r[descIdx] || '').trim() : '';
-                const balanceImpact = balanceImpactIdx !== -1 ? (r[balanceImpactIdx] || '').trim().toLowerCase() : '';
-                const amtInfo = parseAmount(r[grossIdx]);
-                const txnId = txnIdIdx !== -1 ? (r[txnIdIdx] || '').trim() : '';
-
-                // 1. Skip non-completed transactions if status is present
-                if (status && invalidStatusRegex.test(status)) {
-                    continue;
-                }
-
-                // 2. Skip internal non-spending transactions (holds, bank deposits, transfers, reversals, conversions)
-                if (desc && ignoredDescRegex.test(desc)) {
-                    continue;
-                }
-
-                // 3. Check debit vs credit:
-                // If Balance Impact is present: 'debit' / 'soll' is spending; 'credit' / 'haben' is inflow.
-                // If Balance Impact is NOT present: an expenditure must have a negative amount (outflow).
-                let isDebit = false;
-                if (balanceImpact) {
-                    isDebit = balanceImpact === 'debit' || balanceImpact === 'soll';
-                } else {
-                    isDebit = amtInfo.isNegative;
-                }
-
-                if (!isDebit || amtInfo.value <= 0.0001) {
-                    continue;
-                }
-
-                // 4. Deduplicate within the file by Transaction ID if present
-                if (txnId && seenTxnIds.has(txnId)) {
-                    continue;
-                }
-                if (txnId) seenTxnIds.add(txnId);
-
-                const name = (nameIdx !== -1 ? (r[nameIdx] || '').trim() : '') ||
-                             (emailIdx !== -1 ? (r[emailIdx] || '').trim() : '') ||
-                             desc ||
-                             'PayPal Transaction';
-
-                const email = emailIdx !== -1 ? (r[emailIdx] || '').trim() : '';
-                const catInfo = categorizeMerchant(name, email, desc);
-
-                results.push({
-                    date: parseDate(r[dateIdx]),
-                    rawDate: r[dateIdx],
-                    category: catInfo.category,
-                    type: catInfo.type,
-                    amount: amtInfo.value,
-                    note: name,
-                    paypalTxId: txnId
-                });
-            }
-            return results;
-        }
-
-        let currentImportItems = [];
-
-        function handleCSVFile(file) {
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const text = e.target.result;
-                    const parsed = parsePayPalCSV(text);
-                    if (parsed.length === 0) {
-                        btAlert("No eligible debit transactions found in this CSV.");
-                        return;
-                    }
-                    openImportModal(parsed);
-                } catch (err) {
-                    btAlert("Failed to parse CSV file: " + err.message);
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function openImportModal(items) {
-            currentImportItems = items.map((item, idx) => {
-                const isDuplicate = transactions.some(tx => {
-                    if (item.paypalTxId && tx.paypalTxId) {
-                        return tx.paypalTxId === item.paypalTxId;
-                    }
-                    return tx.date === item.date && Math.abs(tx.amount - item.amount) < 0.001 && tx.note === item.note;
-                });
-                return {
-                    ...item,
-                    id: idx,
-                    selected: !isDuplicate,
-                    isDuplicate: isDuplicate
-                };
-            });
-
-            renderImportModal();
-            const modalEl = document.getElementById('importModal');
-            modalEl.style.display = 'flex';
-            const wrapEl = modalEl.querySelector('.import-table-wrapper');
-            if (wrapEl) wrapEl.scrollTop = 0;
-            document.documentElement.classList.add('import-modal-open');
-            document.body.classList.add('import-modal-open');
-        }
-
-        function closeImportModal() {
-            document.getElementById('importModal').style.display = 'none';
             document.documentElement.classList.remove('import-modal-open');
             document.body.classList.remove('import-modal-open');
             const fInput = document.getElementById('paypalFileInput');
@@ -10465,13 +10513,19 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
 
             const modal = document.getElementById('amountCalculatorModal');
             if (modal) {
+                if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                    document.activeElement.blur();
+                }
                 modal.style.display = 'flex';
-                setTimeout(() => {
-                    if (exprInput) {
-                        exprInput.focus();
-                        exprInput.select();
-                    }
-                }, 50);
+                const isDesktopPointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+                if (isDesktopPointer) {
+                    setTimeout(() => {
+                        if (exprInput) {
+                            exprInput.focus();
+                            exprInput.select();
+                        }
+                    }, 50);
+                }
             }
         };
 
@@ -10480,7 +10534,8 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
             if (modal) {
                 modal.style.display = 'none';
             }
-            if (calcTargetInputId) {
+            const isDesktopPointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+            if (isDesktopPointer && calcTargetInputId) {
                 const input = document.getElementById(calcTargetInputId);
                 if (input) input.focus();
             }
