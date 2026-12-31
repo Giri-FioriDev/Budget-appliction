@@ -4727,6 +4727,36 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.inline{display:flex;gap:10px;margin-top:12px}
 @media(max-width:1060px){#v-today .dock{grid-template-columns:1fr 1fr;margin-top:46vh}#v-today .dock>:first-child{grid-column:1/-1}.more{grid-template-columns:1fr;margin-top:0}}
 @media(max-width:620px){#v-today .dock{grid-template-columns:1fr;margin-top:35vh}.habits{grid-template-columns:repeat(3,1fr)}}
+/* Today: date controls, readable heading, medicine card */
+#v-today .head{isolation:isolate}
+#v-today .head::before{content:"";position:absolute;inset:-22px -28px;z-index:-1;background:radial-gradient(closest-side,rgba(8,16,48,.58),rgba(8,16,48,.34) 65%,transparent);pointer-events:none}
+#v-today .head h1 i,#v-today .head p{color:#fff}
+#v-today .glass{background-color:rgba(14,24,62,.34)}
+.daynav{display:inline-flex;gap:2px;margin-top:12px;padding:4px;border-radius:28px;background:rgba(10,18,52,.72);text-shadow:none}
+#v-today .daynav .pill{height:44px;background:none;box-shadow:none;color:#fff}
+#v-today .daynav .pill:hover{background:rgba(255,255,255,.18)}
+#v-today .daynav #gotoday{width:auto;min-width:92px;border-radius:22px;padding:0 18px}
+#mq-level{transition:transform .72s cubic-bezier(.22,1,.36,1)}
+#medq .btn:disabled,#medq .pill:disabled{opacity:.45;cursor:default;transform:none}
+.mq-foot{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:12px;font-size:14px;color:var(--ink2)}
+.mq-foot b{color:var(--gold);font-weight:600}
+.mq-foot button{min-height:32px;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+@media(min-width:1280px){#v-today .dock{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr)}#v-today .habits{grid-template-columns:repeat(3,minmax(0,1fr))}#v-today .hab .pane{max-width:72px;margin-bottom:6px}}
+@media(min-width:621px) and (max-width:1279px){#v-today .dock{grid-template-columns:1fr 1fr}#v-today .dock>:first-child,#v-today .dock>:last-child{grid-column:1/-1}}
+/* Phones: tabs sit at the bottom, within thumb reach */
+@media(max-width:700px){
+  nav.glass{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:480px;background-color:rgba(10,18,52,.88)}
+  nav a{flex:1;text-align:center;padding:0;line-height:48px;font-size:14px}
+  #thumb{height:48px}
+  .view{padding-top:calc(24px + env(safe-area-inset-top))}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  #toast.glass{bottom:calc(84px + env(safe-area-inset-bottom))}
+  #toastHost{bottom:calc(84px + env(safe-area-inset-bottom))}
+  #v-today .dock{margin-top:12vh}
+}
+
+@media(max-width:360px){nav a{font-size:12.5px}#v-today .head h1{font-size:34px}}
+
 /* Medicine Tracker (Today tab, matches Water Tracker & frosted glass design) */
 .med-wrap{max-width:1480px;margin:0 auto 18px;padding:0 max(3.300vw,16px)}
 #v-today .med-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
@@ -4804,8 +4834,9 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
 }
 
 </style>
-<section id="v-today"><div class="view"><div class="head"><div><h1 id="title"></h1><p id="sub"></p></div>
-  <div class="step"><button class="pill" id="prev" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="next" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+<section id="v-today"><div class="view"><div class="head"><div><h1 id="title"></h1>
+  <div class="step daynav" role="group" aria-label="Change day"><button class="pill" id="prev" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="gotoday">Today</button><button class="pill" id="next" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <p id="sub"></p></div></div>
   <div class="dock">
     <div class="glass card rise"><header><h2>Today's lights</h2><button class="pill" id="edit">Edit</button></header><div class="habits" id="habits"></div>
       <div id="editor" hidden><p style="color:var(--ink2)">Pick up to five, or write your own.</p><div class="pick" id="pick"></div><form id="addhab" class="inline"><input class="field" id="habname" maxlength="26" placeholder="Your own habit" aria-label="Your own habit"><button class="btn">Add</button></form></div></div>
@@ -4878,8 +4909,15 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
       <path d="M14 14Q56 20 98 14" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="1.5" stroke-linecap="round"/>
     </svg></div>
       <div><span class="num" id="wn">0</span><p>of 8 glasses</p><div><button class="btn" id="wadd">Add</button><button class="pill" id="wsub">Undo</button></div></div></div></div>
+    <div class="glass card rise" id="medq"><header><h2>Medicine</h2></header><div class="water"><div class="water-glass" aria-hidden="true"><svg viewBox="0 0 96 168">
+      <defs><clipPath id="mq-clip"><rect x="14" y="10" width="68" height="146" rx="34"/></clipPath><linearGradient id="mq-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ffe0"/><stop offset=".5" stop-color="#7fe3ae"/><stop offset="1" stop-color="#2fa977"/></linearGradient></defs>
+      <ellipse cx="48" cy="163" rx="30" ry="4" fill="rgba(4,10,34,.32)"/><rect x="14" y="10" width="68" height="146" rx="34" fill="rgba(255,255,255,.08)"/>
+      <g clip-path="url(#mq-clip)"><g id="mq-level" style="transform:translateY(160px)"><path d="M8 4Q28 -3 48 4T88 4V160H8Z" fill="url(#mq-fill)"/><circle cx="34" cy="30" r="2.4" fill="#fff" opacity=".6"/><circle cx="60" cy="18" r="1.8" fill="#fff" opacity=".6"/></g></g>
+      <rect x="14" y="10" width="68" height="146" rx="34" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.6"/><path d="M26 40V124" stroke="rgba(255,255,255,.4)" stroke-width="5" stroke-linecap="round"/></svg></div>
+      <div><span class="num" id="mq-n">0</span><p id="mq-of" aria-live="polite">no doses today</p><div><button class="btn" id="mq-take">Take</button><button class="pill" id="mq-undo">Undo</button></div></div></div>
+      <div class="mq-foot"><span id="mq-next"></span><span id="mq-streak"></span><button type="button" id="mq-open" aria-controls="med-wrap" aria-expanded="false">All doses and schedule</button></div></div>
     <div class="glass card rise"><header><h2>Top three</h2><span id="t3n"></span></header><div id="todos"></div></div></div></div>
-  <div class="med-wrap">
+  <div class="med-wrap" id="med-wrap" hidden>
     <div class="glass card rise" id="med-card">
       <header>
         <h2>Medicine</h2>
@@ -6530,10 +6568,46 @@ function renderMeds(){
     html(listEl,rows.length?rows.map(r=>`<div class="med-row is-${r.status}"><input class="tick" type="checkbox" data-medchk="${esc(r.key)}" data-medname="${esc(r.name)}" data-meddose="${esc(r.dosage)}" data-medtime="${esc(r.time)}" ${r.taken?'checked':''} aria-label="Mark ${esc(r.name)} at ${fmtTime(r.time)} as taken"><div class="med-info"><div class="med-title"><span aria-hidden="true">💊</span><span class="med-name">${esc(r.name)}</span>${r.dosage?`<span class="med-dose">${esc(r.dosage)}</span>`:''}</div>${r.notes?`<div class="med-note">${esc(r.notes)}</div>`:''}</div><div class="med-meta"><span class="med-time">${fmtTime(r.time)}</span><span class="med-badge ${r.status}">${r.status==='taken'?'Taken':r.status==='missed'?'Missed':'Pending'}</span></div></div>`).join(''):`<p class="med-empty">${ms.list.length?'No medicines scheduled for this day.':'No medicines added yet. Tap “Edit” to add your schedule.'}</p>`);
   }
   const ed=$('#med-editor'),eb=$('#med-edit-btn');
+  renderMedCard(rows,done,tot);
   if(ed)ed.hidden=!medOpen;
   if(eb)eb.textContent=medOpen?'Done':'Edit';
   if(medOpen&&!(ed&&ed.contains(document.activeElement)&&/^(INPUT|SELECT)$/.test(document.activeElement?.tagName||'')))renderMedEditor();
   updateMedRemindersUI();
+}
+const medRec=v=>!!(v===true||(v&&v.taken));
+/* days in a row, ending on the selected day, with every due dose taken; an unfinished selected day does not break it */
+function medStreak(){
+  const meds=medStore().list;if(!meds.length)return 0;
+  const d=dt(sel);let n=0;
+  for(let i=0;i<366;i++,d.setDate(d.getDate()-1)){
+    const s=toIso(d),alive=meds.filter(m=>!m.createdAt||toIso(new Date(m.createdAt))<=s);
+    if(!alive.length)break;
+    const due=alive.filter(m=>medDueOn(m,s)).reduce((t,m)=>t+m.times.length,0);
+    if(!due)continue;
+    if(Object.values(day(s).med||{}).filter(medRec).length>=due)n++;
+    else if(i)break;
+  }
+  return n;
+}
+let medCardRows=[];
+function renderMedCard(rows,done,tot){
+  medCardRows=rows;
+  const lv=$('#mq-level');if(!lv)return;
+  const has=medStore().list.length>0,next=rows.find(r=>!r.taken),streak=medStreak();
+  lv.style.transform=`translateY(${tot?10+146*(1-done/tot):160}px)`;
+  $('#mq-n').textContent=done;$('#mq-of').textContent=tot?`of ${tot} dose${tot===1?'':'s'}`:'no doses today';
+  const take=$('#mq-take');take.textContent=has?'Take':'Add';take.disabled=has&&!next;$('#mq-undo').disabled=!done;
+  $('#mq-next').textContent=!has?'No medicines yet':!tot?'Nothing due this day':!next?'All done for this day':`${sel<today?'Not taken':'Next'}: ${next.name}, ${fmtTime(next.time)}`;
+  html($('#mq-streak'),streak>1?`<b>${streak} days</b> without a miss`:'');
+}
+function setDose(row,taken){
+  const cur={...(day(sel).med||{})};
+  if(taken){cur[row.key]={taken:true,at:Date.now(),name:row.name,dosage:row.dosage,time:row.time};window.__medPopKey=row.key}else delete cur[row.key];
+  setDay({med:cur});renderMeds();
+}
+function openMedPanel(){
+  const w=$('#med-wrap');w.hidden=!w.hidden;$('#mq-open').setAttribute('aria-expanded',!w.hidden);
+  if(!w.hidden){if(!medStore().list.length){medOpen=true;renderMeds()}w.scrollIntoView({behavior:still?'auto':'smooth',block:'nearest'})}
 }
 function resetMedForm(){medEditId=null;medDraftTimes=['09:00'];medDraftDays=[0,1,2,3,4,5,6];const f=$('#med-form');if(f)f.reset();renderMedEditor()}
 function checkMedReminders(){
@@ -6644,6 +6718,10 @@ function fly(from,big){City(c=>{if(still)return;const a=from.getBoundingClientRe
 document.addEventListener('click',e=>{if(inBudget(e.target))return;const t=e.target,q=s=>t.closest(s);let b;
  if(b=q('.hab')){const h={...(day(sel).h||{})};h[b.dataset.h]=!h[b.dataset.h];setDay({h});if(h[b.dataset.h])fly($('.pane',b),share(sel)>=1);draw()}
  else if(b=q('#pick .pill')){const H=[...habs()],n=b.dataset.n,i=H.findIndex(h=>h.n===n);if(i>=0)H.splice(i,1);else if(H.length<5)H.push({id:uid(),n,i:b.dataset.i||'star'});put('prefs',{...prefs(),habits:H});draw()}
+ else if(q('#gotoday')){setSel(today);draw()}
+ else if(q('#mq-take')){const r=medCardRows.find(r=>!r.taken);if(r)setDose(r,true);else if(!medStore().list.length)openMedPanel()}
+ else if(q('#mq-undo')){const rec=day(sel).med||{},at=r=>rec[r.key]?.at||0,r=medCardRows.filter(r=>r.taken).sort((a,b)=>at(b)-at(a))[0];if(r)setDose(r,false)}
+ else if(q('#mq-open'))openMedPanel();
  else if(q('#med-edit-btn')){medOpen=!medOpen;if(medOpen)renderMedEditor();renderMeds()}
  else if(q('#med-cancel-btn')){resetMedForm()}
  else if(q('#med-rem-btn')){if(typeof Notification==='undefined'){updateMedRemindersUI();return}const ms=medStore();if(Notification.permission==='default'){Notification.requestPermission().then(perm=>{if(perm==='granted'){put('meds',{...ms,reminders:true});checkMedReminders()}updateMedRemindersUI()})}else if(Notification.permission==='granted'){put('meds',{...ms,reminders:!ms.reminders});if(!ms.reminders)checkMedReminders();updateMedRemindersUI()}else{updateMedRemindersUI()}}
@@ -6706,6 +6784,7 @@ document.addEventListener('submit',e=>{if(inBudget(e.target))return;e.preventDef
 const T0=today;
 function sample(){real=D;demo=true;D={};today='2027-03-18';yr=2027;ALL=buildYear(2027);sel='2027-03-18';mon=2;let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
  const H=IDEAS.slice(0,5).map(([n,i],k)=>({id:'h'+k,n,i}));D.prefs={habits:H};const P=ALL.filter(s=>s<today);P.forEach((s,i)=>{const x=rnd(),n=i>P.length-13?5:x<.66?5:x<.9?2+Math.floor(rnd()*3):0,h={};H.forEach((z,k)=>{if((k+i)%5<n)h[z.id]=true});D['day-'+s]={h,k:5,w:5+Math.floor(rnd()*4)}});
+ P.slice(-12).forEach(s=>{D['day-'+s].med=Object.fromEntries(['sm1@09:00','sm2@14:00','sm2@21:00'].map(k=>[k,{taken:true}]))});
  D['day-'+today]={h:{},k:5,w:3,s:7.5,m:0,med:{'sm1@09:00':{taken:true,name:'Vitamin D',dosage:'1000 IU',time:'09:00'}},t:[{x:'Book the dentist'},{x:'Finish the budget'},{x:'Plan the weekend'}]};D.meds={reminders:false,list:[{id:'sm1',name:'Vitamin D',dosage:'1000 IU',freq:'daily',days:[],times:['09:00'],notes:'With breakfast'},{id:'sm2',name:'Magnesium',dosage:'200 mg',freq:'multi',days:[],times:['14:00','21:00'],notes:''}]};
  [['Run a 10K',['Buy good shoes','Run 2K','Run 5K without stopping','Pick a race','Race day'],3],['Learn Spanish',['Pick a course','200 words','First conversation','Watch a film','Order dinner'],2],['Launch my side project',['Choose the idea','Name it','Build version one','Ask 5 friends','Open the doors'],4]].forEach(([x,s,n],i)=>D['goal-s'+i]={x,o:i,s:s.map((t,k)=>({x:t,d:k<n}))});
  D.target={x:'Trip to Japan',a:3000};D['save-a']={a:2050,o:1};[['Paycheck',2400],['Rent',-1100],['Groceries',-286],['Eating out',-124],['Transport',-90],['Gym',-35]].forEach(([x,a],i)=>D['ent-s'+i]={x,a,d:'2027-03-0'+(i+1),o:i});
