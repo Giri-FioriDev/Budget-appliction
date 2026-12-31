@@ -21,12 +21,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
 <!-- Load gitignored Firebase configuration if available -->
 <script src="firebase-config.js"></script>
 
 <style>
-:root{color-scheme:dark;--ink:#f5f7ff;--ink2:rgba(245,247,255,.72);--ink3:rgba(245,247,255,.5);--gold:#ffd08a;--night:#0a1430;--out:cubic-bezier(.23,1,.32,1);--io:cubic-bezier(.77,0,.175,1)}
+:root{color-scheme:dark;--ink:#f5f7ff;--ink2:rgba(245,247,255,.88);--ink3:rgba(245,247,255,.5);--gold:#ffd08a;--night:#0a1430;--out:cubic-bezier(.23,1,.32,1);--io:cubic-bezier(.77,0,.175,1)}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;background:#0a1430}
 body{margin:0;min-height:100%;color:var(--ink);font:400 16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -4728,9 +4728,9 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgb
 @media(max-width:1060px){#v-today .dock{grid-template-columns:1fr 1fr;margin-top:46vh}#v-today .dock>:first-child{grid-column:1/-1}.more{grid-template-columns:1fr;margin-top:0}}
 @media(max-width:620px){#v-today .dock{grid-template-columns:1fr;margin-top:35vh}.habits{grid-template-columns:repeat(3,1fr)}}
 /* Today: date controls, readable heading, medicine card */
-#v-today .head{isolation:isolate}
-#v-today .head::before{content:"";position:absolute;inset:-22px -28px;z-index:-1;background:radial-gradient(closest-side,rgba(8,16,48,.58),rgba(8,16,48,.34) 65%,transparent);pointer-events:none}
-#v-today .head h1 i,#v-today .head p{color:#fff}
+.view .head>div:first-child{position:relative;isolation:isolate}
+.view .head>div:first-child::before{content:"";position:absolute;inset:-22px -28px;z-index:-1;background:radial-gradient(closest-side,rgba(8,16,48,.58),rgba(8,16,48,.34) 65%,transparent);pointer-events:none}
+.view .head h1 i,.view .head p{color:#fff}
 #v-today .glass{background-color:rgba(14,24,62,.34)}
 .daynav{display:inline-flex;gap:2px;margin-top:12px;padding:4px;border-radius:28px;background:rgba(10,18,52,.72);text-shadow:none}
 #v-today .daynav .pill{height:44px;background:none;box-shadow:none;color:#fff}
@@ -5047,7 +5047,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
   #gf,#gf.only{flex:none;width:100%;max-width:100%;margin:4px 0 0!important;flex-basis:auto!important;gap:8px}
   #gf .field{min-width:0;flex:1}
   #gf .btn{flex:none;padding:0 18px}
-  #steps{position:relative;right:auto;top:auto;width:100%;max-width:100%;display:block!important;margin-top:14px;padding:18px 16px}
+  #steps{position:relative;right:auto;top:auto;width:100%;max-width:100%;margin-top:14px;padding:18px 16px}
   #steps .todo span{overflow-wrap:anywhere;min-width:0}
   #steps .gs{gap:8px}
   #steps .gs .field{min-width:0;flex:1}
@@ -5084,9 +5084,10 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
 .cat.left{height:58px}.cat.left span{font-weight:600;font-size:18px}.cat.left b{font-size:29px;letter-spacing:-.04em;color:var(--gold)}
 #mf{display:grid;grid-template-columns:minmax(0,1.300fr) minmax(0,.8fr) auto auto;gap:8px;margin-top:16px}
 #mt{display:grid;grid-template-columns:minmax(0,1.200fr) minmax(0,1fr) auto;gap:8px;margin-top:18px}
-@media(max-width:620px){#mf,#mt{grid-template-columns:1fr 1fr}.save{grid-template-columns:1fr}.fin span{font-size:14px}.fin b{font-size:20px}.cat{gap:9px}.cat.left b{font-size:23px}}
+@media(max-width:620px){#mf{grid-template-columns:1fr 1fr}#mt{grid-template-columns:1fr}.save{grid-template-columns:1fr}.fin span{font-size:14px}.fin b{font-size:20px}.cat{gap:9px}.cat.left b{font-size:23px}}
 </style>
-<section id="v-money" hidden><div class="view"><div class="side" style="grid-template-columns:minmax(0,.72fr) minmax(0,1fr);flex:0 0 auto"><div class="head" style="align-self:start"><div><h1 id="mtitle">Money</h1><p id="msub"></p></div><div class="step"><button class="pill" id="mprev" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="mnext" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div class="mright">
+<section id="v-money" hidden><div class="view"><div class="side" style="grid-template-columns:minmax(0,.72fr) minmax(0,1fr);flex:0 0 auto"><div class="head" style="align-self:start"><div><h1 id="mtitle">Money</h1><p id="msub"></p><div class="mseg" role="group" aria-label="Money view"><button type="button" data-mview="goal" aria-pressed="true">Goal</button><button type="button" data-mview="budget" aria-pressed="false">Budget</button></div></div><div class="step"><button class="pill" id="mprev" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="mnext" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div class="mright">
+  <p class="mnote">Money in and out entered here also shows up in Budget.</p>
   <div class="glass card rise" style="padding:22px 28px"><div class="save"><div><p style="font-weight:500;font-size:17px;color:var(--ink2)" id="mname"></p><div class="num big" id="msum">€0</div></div><div class="facts" id="facts"></div></div><div class="adds" id="adds" style="margin-top:14px"></div><form id="mt"><input class="field" id="mtn" maxlength="32" placeholder="Saving for" aria-label="Saving for"><input class="field" id="mta" inputmode="decimal" placeholder="Amount you need" aria-label="Target amount"><button class="btn">Save goal</button></form></div>
   <div class="glass card rise" style="padding:22px 28px"><header style="margin-bottom:10px"><h2 id="kept" style="font-size:25px;letter-spacing:-.03em"></h2><button class="pill" id="mlist">Edit list</button></header><div class="bt-flow-months" id="btFlowMonths"></div><div class="flow" id="flow"></div><div id="ents" hidden></div><form id="mf"><input class="field" id="ml" maxlength="40" placeholder="What for" aria-label="What for"><input class="field" id="ma" inputmode="decimal" placeholder="Amount" aria-label="Amount"><button class="btn" value="out">Money out</button><button class="pill" value="in">Money in</button></form></div></div></div>
 <div id="budget-tracker-root">
@@ -5151,7 +5152,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                                             <button type="button" class="btn-toggle-eye" id="toggleTotalBalanceBtn" onclick="toggleTotalBalanceVisibility()" title="Toggle Total Balance Visibility" aria-label="Toggle Total Balance Visibility">
                                             </button>
                                         </div>
-                                        <span class="hero-chip-pill" style="font-size: 10px; background: rgba(47, 129, 247, 0.15); color: var(--color-accent-fg); padding: 1px 6px; border-radius: 8px; font-weight: 600;">All Months</span>
+                                        <span class="hero-chip-pill" style="font-size: 12px; background: rgba(47, 129, 247, 0.15); color: var(--color-accent-fg); padding: 1px 6px; border-radius: 8px; font-weight: 600;">All Months</span>
                                     </div>
                                     <div class="month-balance-pill-amount" id="totalAvailableBalanceDisplay">••••••</div>
                                     <div class="total-balance-pill-subtext" id="totalMonthsCountText">Across all recorded months</div>
@@ -5205,7 +5206,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                             <span style="font-size: 0.75rem; background: rgba(47, 129, 247, 0.15); color: var(--color-accent-fg); border: 1px solid rgba(47, 129, 247, 0.3); padding: 2px 8px; border-radius: 12px; font-weight: 600;">50/30/20 Summary</span>
                         </div>
                         <div class="chart-container">
-                            <canvas id="overviewChart"></canvas>
+                            <canvas id="overviewChart" role="img" aria-label="Spending split across Needs, Wants and Savings"></canvas>
                         </div>
                     </div>
 
@@ -5216,7 +5217,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                                 <span id="incomeTrendSummary" style="font-size: 0.75rem; color: var(--color-fg-muted);"></span>
                             </div>
                             <div class="chart-container" style="height: 280px;">
-                                <canvas id="monthlyIncomeChart"></canvas>
+                                <canvas id="monthlyIncomeChart" role="img" aria-label="Income by month"></canvas>
                             </div>
                         </div>
                         <div class="card">
@@ -5225,7 +5226,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                                 <span id="expenseTrendSummary" style="font-size: 0.75rem; color: var(--color-fg-muted);"></span>
                             </div>
                             <div class="chart-container" style="height: 280px;">
-                                <canvas id="monthlyExpenseChart"></canvas>
+                                <canvas id="monthlyExpenseChart" role="img" aria-label="Expenses by month"></canvas>
                             </div>
                         </div>
                     </div>
@@ -5366,7 +5367,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                                         <button type="button" class="btn-toggle-eye" onclick="toggleTotalBalanceVisibility()" title="Toggle Total Balance Visibility" aria-label="Toggle Total Balance Visibility">
                                         </button>
                                     </span>
-                                    <span style="font-size: 10px; background: rgba(47, 129, 247, 0.2); padding: 2px 6px; border-radius: 8px; color: var(--color-accent-fg); font-weight: 600;">All Months</span>
+                                    <span style="font-size: 12px; background: rgba(47, 129, 247, 0.2); padding: 2px 6px; border-radius: 8px; color: var(--color-accent-fg); font-weight: 600;">All Months</span>
                                 </div>
                                 <div class="target-value" id="gridTotalBalanceDisplay">••••••</div>
                             </div>
@@ -5452,10 +5453,10 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>Date</th>
-                                        <th>Expense</th>
-                                        <th style="text-align: right;">Amount</th>
-                                        <th style="width: 75px; text-align: right;">Actions</th>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Expense</th>
+                                        <th scope="col" style="text-align: right;">Amount</th>
+                                        <th scope="col" style="width: 75px; text-align: right;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="needsTable"></tbody>
@@ -5469,7 +5470,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                                 <div class="donut-limit-label" id="groceriesLimitLabel">Limit: <span
                                         class="limit-val">€150.00</span></div>
                                 <div class="mini-chart-container">
-                                    <canvas id="groceriesDonut"></canvas>
+                                    <canvas id="groceriesDonut" role="img" aria-label="Groceries spent against its limit"></canvas>
                                 </div>
                             </div>
                             <div class="donut-card">
@@ -5477,7 +5478,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                                 <div class="donut-limit-label" id="miscellaneousLimitLabel">Limit: <span
                                         class="limit-val">€60.00</span></div>
                                 <div class="mini-chart-container">
-                                    <canvas id="miscellaneousDonut"></canvas>
+                                    <canvas id="miscellaneousDonut" role="img" aria-label="Miscellaneous spent against its limit"></canvas>
                                 </div>
                             </div>
                         </div>
@@ -5601,10 +5602,10 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>Date</th>
-                                        <th>Expense</th>
-                                        <th style="text-align: right;">Amount</th>
-                                        <th style="width: 75px; text-align: right;">Actions</th>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Expense</th>
+                                        <th scope="col" style="text-align: right;">Amount</th>
+                                        <th scope="col" style="width: 75px; text-align: right;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="wantsTable"></tbody>
@@ -5618,7 +5619,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                                 <div class="donut-limit-label" id="clothingLimitLabel">Limit: <span
                                         class="limit-val">€100.00</span></div>
                                 <div class="mini-chart-container">
-                                    <canvas id="clothingDonut"></canvas>
+                                    <canvas id="clothingDonut" role="img" aria-label="Clothing spent against its limit"></canvas>
                                 </div>
                             </div>
                             <div class="donut-card">
@@ -5626,7 +5627,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                                 <div class="donut-limit-label" id="eatingOutLimitLabel">Limit: <span
                                         class="limit-val">€100.00</span></div>
                                 <div class="mini-chart-container">
-                                    <canvas id="eatingOutDonut"></canvas>
+                                    <canvas id="eatingOutDonut" role="img" aria-label="Eating out spent against its limit"></canvas>
                                 </div>
                             </div>
                         </div>
@@ -5699,10 +5700,10 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>Date</th>
-                                        <th>Allocation</th>
-                                        <th style="text-align: right;">Amount</th>
-                                        <th style="width: 75px; text-align: right;">Actions</th>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Allocation</th>
+                                        <th scope="col" style="text-align: right;">Amount</th>
+                                        <th scope="col" style="width: 75px; text-align: right;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="savingsTable"></tbody>
@@ -5870,12 +5871,12 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>Date</th>
-                                        <th>Expense</th>
-                                        <th>Paid By</th>
-                                        <th>Split With</th>
-                                        <th style="text-align: right;">Total Amount</th>
-                                        <th style="width: 75px; text-align: right;">Actions</th>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Expense</th>
+                                        <th scope="col">Paid By</th>
+                                        <th scope="col">Split With</th>
+                                        <th scope="col" style="text-align: right;">Total Amount</th>
+                                        <th scope="col" style="width: 75px; text-align: right;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tripExpensesTableBody"></tbody>
@@ -5967,15 +5968,42 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
 
 
 
+<style>
+/* Money: Goal / Budget */
+.mseg{display:inline-flex;gap:4px;margin-top:14px;padding:5px;border-radius:28px;background:rgba(10,18,52,.72);text-shadow:none}
+.mseg button{min-height:44px;padding:0 28px;border-radius:22px;font-weight:600;color:#fff}
+.mseg button[aria-pressed=true]{background:#fff;color:#101733}
+.mnote{font-size:14px;color:var(--ink2);text-shadow:0 1px 8px rgba(8,14,44,.6)}
+body:not([data-money=budget]) #budget-tracker-root{display:none}
+body[data-money=budget] #v-money .mright{display:none}
+body[data-money=budget] #v-money .side{grid-template-columns:1fr!important}
+body[data-money=budget] #v-money .side>:first-child{min-height:0!important}
+body[data-view=money][data-money=budget] #labels{display:none}
+@media(max-width:900px){body[data-view=money] #labels{display:none}}
+.cat.left{gap:9px}.cat.left span{font-size:16px}.cat.left b{font-size:25px}
+/* sign-in help */
+.login-help{margin-top:16px;width:100%;display:flex;flex-direction:column;align-items:center}
+.login-help summary{cursor:pointer;min-height:32px;font-size:13px;text-decoration:underline;color:#fff}
+/* budget summary boxes: keep text off the border */
+#budget-tracker-root .balance-breakdown-item{padding:10px 14px!important}
+/* touch areas */
+.tick{position:relative}.tick::before{content:"";position:absolute;inset:-9px}
+.x{width:44px;height:44px}
+.med-time-chip button{width:36px;height:36px}
+.med-sched-actions .pill,#med-rem-btn,#med-edit-btn{min-height:44px!important}
+.mq-foot button{min-height:44px}
+</style>
+
 <!-- Global Auth Gate (gates both 2027 City Planner and 50/30/20 Budget Tracker) -->
 <div id="bt-auth-gate">
 <!-- Authentication Screen -->
     <div id="login-screen" class="login-wrapper" style="display: flex;">
         <h1>2027 City Planner</h1>
-        <p style="color: var(--color-fg-muted); margin-bottom: 30px;">Sign in with Google to sync your 2027 planner and 50/30/20 budget across devices.</p>
+        <p style="color: #fff; margin-bottom: 30px;">Your habits, water, medicine and money in one place. Every day you keep up lights a window in your city.</p>
         <button id="loginBtn" class="btn-primary" style="height: 48px; padding: 0 30px; font-size: 16px;">
             Sign in with Google
         </button>
+        <details class="login-help"><summary>Trouble signing in?</summary>
         <button type="button" id="loginRedirectBtn"
             style="background: rgba(22, 27, 34, 0.7); border: 1px solid var(--color-border-default); border-radius: var(--radius-md); color: var(--color-fg-muted); padding: 8px 16px; font-size: 13px; cursor: pointer; margin-top: 12px; transition: var(--transition);">
             🔄 Sign in using Redirect (if popup is blocked)
@@ -5984,6 +6012,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
             style="background: transparent; border: none; color: var(--color-fg-muted); font-size: 13px; cursor: pointer; text-decoration: underline; margin-top: 14px;">
             ⚙️ Configure Firebase Connection
         </button>
+        </details>
     </div>
 <div id="bt-auth-status" hidden>Opening your planner…</div>
 </div>
@@ -6013,14 +6042,14 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                 <table class="import-table">
                     <thead>
                         <tr>
-                            <th style="width: 40px; text-align: center;">
+                            <th scope="col" style="width: 40px; text-align: center;">
                                 <input type="checkbox" id="selectAllImportTxs" checked title="Select / Deselect All">
                             </th>
-                            <th style="width: 140px;">Date</th>
-                            <th>Merchant / Description</th>
-                            <th style="width: 95px; text-align: right;">Amount</th>
-                            <th style="width: 145px;">Bucket</th>
-                            <th style="width: 175px;">Category</th>
+                            <th scope="col" style="width: 140px;">Date</th>
+                            <th scope="col">Merchant / Description</th>
+                            <th scope="col" style="width: 95px; text-align: right;">Amount</th>
+                            <th scope="col" style="width: 145px;">Bucket</th>
+                            <th scope="col" style="width: 175px;">Category</th>
                         </tr>
                     </thead>
                     <tbody id="importTableBody"></tbody>
@@ -6405,6 +6434,48 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
 </script>
 
 <script>
+/* every pop-up behaves as a dialog: announced, focus kept inside, Escape closes, focus returns */
+{
+    const overlays = [...document.querySelectorAll('.modal-overlay')], openers = new Map();
+    const isOpen = m => m.style.display !== 'none';
+    const focusables = m => [...m.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')].filter(e => !e.disabled && e.offsetParent !== null);
+    const top = () => { const o = overlays.filter(isOpen); return o.find(m => m.id === 'amountCalculatorModal') || o[o.length - 1]; };
+    overlays.forEach(m => {
+        const box = m.querySelector('.modal-container'), title = box.querySelector('h2, h3');
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-modal', 'true');
+        if (title && !box.hasAttribute('aria-labelledby')) { title.id ||= m.id + 'Title'; box.setAttribute('aria-labelledby', title.id); }
+        m.querySelector('.modal-close-btn:not([aria-label])')?.setAttribute('aria-label', 'Close');
+        new MutationObserver(() => {
+            if (isOpen(m) && !openers.has(m)) {
+                openers.set(m, document.activeElement);
+                setTimeout(() => { if (isOpen(m) && !m.contains(document.activeElement)) focusables(m)[0]?.focus(); }, 50);
+            } else if (!isOpen(m) && openers.has(m)) {
+                const from = openers.get(m);
+                openers.delete(m);
+                if (from?.isConnected) from.focus();
+            }
+        }).observe(m, { attributes: true, attributeFilter: ['style'] });
+    });
+    addEventListener('keydown', e => {
+        const m = top();
+        if (!m) return;
+        if (e.key === 'Escape') {
+            setTimeout(() => { if (top() === m && isOpen(m)) m.querySelector('.modal-close-btn')?.click(); });
+        } else if (e.key === 'Tab') {
+            const f = focusables(m);
+            if (!f.length) return;
+            const i = f.indexOf(document.activeElement);
+            if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) {
+                e.preventDefault();
+                f[e.shiftKey ? f.length - 1 : 0].focus();
+            }
+        }
+    }, true);
+}
+</script>
+
+<script>
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').catch(() => { });
@@ -6453,7 +6524,7 @@ function toast(t,undo){const e=$('#toast');e.hidden=false;$('span',e).textConten
 const drop=(id,t)=>{const old=D[id];put(id,null);toast(t,()=>put(id,old));draw()},html=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
 const City=f=>window.City&&f(window.City);
 /* where the money went: one ribbon per thing, as thick as its share */
-function flow(E,inn,out,left,month){const box=$('#flow'),w=box.clientWidth||600;if(!E.length){html(box,'<p style="color:var(--ink2);padding:6px 0 4px">Add your pay with “Money in”, then add what you spend. You will see every dollar flow to its place.</p>');return}
+function flow(E,inn,out,left,month){const box=$('#flow'),w=box.clientWidth||600;if(!E.length){html(box,'<p style="color:var(--ink2);padding:6px 0 4px">Add your pay with “Money in”, then add what you spend. You will see every bit of it flow to its place.</p>');return}
  const by={};E.filter(e=>e.a<0).forEach(e=>{const k=e.x.trim().toLowerCase();(by[k]??={x:e.x.trim(),a:0}).a-=e.a});let R=Object.values(by).sort((a,b)=>b.a-a.a);if(R.length>5)R=[...R.slice(0,4),{x:'The rest',a:R.slice(4).reduce((s,e)=>s+e.a,0)}];
  let nc=0;R.forEach(e=>{const c=CAT.find(c=>c[0].test(e.x));e.i=c?c[1]:'tag';e.c=c?c[2]:MORE[nc++%5]});if(left>0)R.push({x:'Left for you',a:left,i:'wallet',c:'#ffd08a',l:1});
  const tot=Math.max(inn,out),nar=w<520,x0=nar?82:126,x1=w-(nar?168:262),row=nar?41:40,f=(nar?150:176)/tot;let yl=4,yr=0;const c=(x0+x1)/2;
@@ -6647,7 +6718,7 @@ const VIEWS={today(){const d=dt(sel),x=day(sel),H=habs(),n=Object.values(x.h||{}
   $('#sleep').value=x.s||0;$('#sleep').style.setProperty('--p',(x.s||0)/12*100+'%');$('#sv').textContent=x.s?x.s+' hours':'';html($('#moods'),MOOD.map(([t,i],k)=>`<button class="pill${x.m===k?' sel':''}" aria-pressed="${x.m===k}" aria-label="${t}" data-m="${k}">${ico(i)}</button>`).join(''));$('#mv').textContent=x.m!=null?MOOD[x.m][0]:'';
   if(document.activeElement!==$('#note'))$('#note').value=x.n||'';renderMeds()},
  calendar(){html($('#ctitle'),`${M[mon]} <i>${yr}</i>`);$('#csub').textContent=`${[...Array(dim(mon,yr))].filter((_,i)=>lvl(iso(mon,i+1,yr))===2).length} of ${dim(mon,yr)} windows lit`;
-  html($('#months'),M.map((m,i)=>`<button class="pill${i===mon?' sel':''}" data-m="${i}">${m.slice(0,3)}</button>`).join(''));const E=list('event-'),d=dt(sel);
+  html($('#months'),M.map((m,i)=>`<button class="pill${i===mon?' sel':''}" data-m="${i}">${m.slice(0,3)}</button>`).join(''));{const s=$('#months'),p=$('.sel',s);s.scrollLeft+=p.getBoundingClientRect().left-s.getBoundingClientRect().left-(s.clientWidth-p.offsetWidth)/2}const E=list('event-'),d=dt(sel);
   html($('#grid'),W.map(w=>`<b>${w.slice(0,3)}</b>`).join('')+'<i></i>'.repeat(new Date(yr,mon,1).getDay())+[...Array(dim(mon,yr))].map((_,i)=>{const s=iso(mon,i+1,yr);return`<button class="day l${lvl(s)}${s===sel?' now':''}" data-d="${s}">${i+1}${E.filter(e=>e.d===s).slice(0,2).map(e=>`<em>${esc(e.x)}</em>`).join('')}</button>`}).join(''));
   $('#evd').textContent=`${W[d.getDay()]}, ${M[d.getMonth()].slice(0,3)} ${d.getDate()}, ${d.getFullYear()}`;html($('#evs'),E.filter(e=>e.d===sel).map(e=>`<div class="line"><span>${esc(e.x)}</span>${del(e.id,'Delete event')}</div>`).join('')||'<p style="margin-top:4px;color:var(--ink2)">Nothing planned yet</p>')},
  goals(){const G=list('goal-');if(!G.some(g=>g.id===gsel))gsel=G[0]?.id||null;const g=D[gsel],n=g?g.s.filter(s=>s.d).length:0,N=g?g.s.length:0,nx=g?g.s.findIndex(s=>!s.d):-1;
@@ -6699,7 +6770,8 @@ function paint(){City(c=>{const T=D.target||{},S=savedTotal(),p=view==='today'?s
  c.state({view,focus:focusCity&&(view==='today'||view==='year'),days:ALL.slice(0,365).map(lvl),sel:Math.min(364,Math.max(0,ALL.indexOf(sel))),mon,all:lit,time:p,goal:g?{id:gsel,d:g.s.map(s=>!!s.d)}:null,fill:T.a?Math.min(1,S/T.a):0,marks:T.a?[1,2,3,4].map(i=>money(T.a*i/4)):null,here:T.a?money(S):'',top:T.x||''})})}
 function draw(){VIEWS[view]();paint()}
 function thumb(){const a=$('#tabs a[aria-current]');if(!a)return;const t=$('#thumb');t.style.width=a.offsetWidth+'px';t.style.transform=`translateX(${a.offsetLeft}px)`}
-function go(v){view=VIEWS[v]?v:'today';lit=false;if(focusCity){focusCity=false;clearTimeout(focusT);document.body.classList.remove('city-focus');$('#sky')?.classList.remove('on-win')}for(const k in VIEWS)$('#v-'+k).hidden=k!==view;$$('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view));thumb();draw();if(view==='money'&&window.BudgetBridge)window.BudgetBridge.onShow();scrollTo(0,0)}
+function setMoneyView(v){document.body.dataset.money=v;$$('[data-mview]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mview===v));draw();if(v==='budget')window.BudgetBridge?.onShow()}
+function go(v){view=VIEWS[v]?v:'today';document.body.dataset.view=view;lit=false;if(focusCity){focusCity=false;clearTimeout(focusT);document.body.classList.remove('city-focus');$('#sky')?.classList.remove('on-win')}for(const k in VIEWS)$('#v-'+k).hidden=k!==view;$$('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view));thumb();draw();if(view==='money'&&window.BudgetBridge)window.BudgetBridge.onShow();scrollTo(0,0)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&focusCity)setCityFocus(false);if((e.key==='Enter'||e.key===' ')&&e.target?.closest?.('[data-medpill]')){e.preventDefault();e.target.closest('[data-medpill]').click()}});addEventListener('hashchange',()=>go(location.hash.slice(1)));addEventListener('resize',thumb);addEventListener('city',()=>{paint()});addEventListener('resize',()=>view==='money'&&VIEWS.money());document.fonts?.ready.then(thumb);
 
 /* edges bend what is behind them, like a real lens. Chromium only, other browsers keep plain frosted glass */
@@ -6718,6 +6790,7 @@ function fly(from,big){City(c=>{if(still)return;const a=from.getBoundingClientRe
 document.addEventListener('click',e=>{if(inBudget(e.target))return;const t=e.target,q=s=>t.closest(s);let b;
  if(b=q('.hab')){const h={...(day(sel).h||{})};h[b.dataset.h]=!h[b.dataset.h];setDay({h});if(h[b.dataset.h])fly($('.pane',b),share(sel)>=1);draw()}
  else if(b=q('#pick .pill')){const H=[...habs()],n=b.dataset.n,i=H.findIndex(h=>h.n===n);if(i>=0)H.splice(i,1);else if(H.length<5)H.push({id:uid(),n,i:b.dataset.i||'star'});put('prefs',{...prefs(),habits:H});draw()}
+ else if(b=q('[data-mview]'))setMoneyView(b.dataset.mview);
  else if(q('#gotoday')){setSel(today);draw()}
  else if(q('#mq-take')){const r=medCardRows.find(r=>!r.taken);if(r)setDose(r,true);else if(!medStore().list.length)openMedPanel()}
  else if(q('#mq-undo')){const rec=day(sel).med||{},at=r=>rec[r.key]?.at||0,r=medCardRows.filter(r=>r.taken).sort((a,b)=>at(b)-at(a))[0];if(r)setDose(r,false)}
@@ -7598,7 +7671,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                         if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
                             try { if (location.hash) sessionStorage.setItem('planner_return_hash', location.hash); } catch (e) {} signInWithRedirect(auth, provider);
                         } else {
-                            btAlert("Login failed: " + err.message + "\n\nTip: You can also use 'Sign in using Redirect' below if the popup is blocked.");
+                            btAlert("Login failed: " + err.message + "\n\nTip: If the popup is blocked, open 'Trouble signing in?' below and use Redirect.");
                         }
                     });
                 });
@@ -8914,6 +8987,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
             // Render calendar grid
             const grid = document.getElementById('heatmapDaysGrid');
             if (!grid) return;
+            const focusedDate = grid.contains(document.activeElement) ? document.activeElement.dataset.date : null;
             grid.innerHTML = '';
 
             // Leading blank padding
@@ -8992,7 +9066,19 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 cell.addEventListener('click', () => { openHeatmapDetail(dData); window.BudgetBridge?.setSelectedDate(dData.date, { notifyHost: true }); });
 
                 if (dayStr === selectedDateKey) cell.classList.add('selected-day');
+                cell.tabIndex = 0;
+                cell.setAttribute('role', 'button');
+                cell.setAttribute('aria-label', `${new Date(dayStr + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}: spent ${fmt.format(dData.spent)}, income ${fmt.format(dData.income)}`);
+                cell.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cell.click(); return; }
+                    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+                    if (!step) return;
+                    e.preventDefault();
+                    const cells = [...grid.querySelectorAll('.heatmap-cell')];
+                    cells[cells.indexOf(cell) + step]?.focus();
+                });
                 grid.appendChild(cell);
+                if (dayStr === focusedDate) cell.focus();
             }
 
             // Keep detail inspector refreshed if open for active month

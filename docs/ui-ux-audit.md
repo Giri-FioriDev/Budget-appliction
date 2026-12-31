@@ -1,6 +1,6 @@
 # UI/UX audit and enhancement proposal
 
-2027 City Planner + 50/30/20 Budget Tracker. Analysis only: no application code was changed.
+2027 City Planner + 50/30/20 Budget Tracker. The findings below describe the app before any changes. See "Implementation status" at the end for what has since been done.
 
 ## Summary
 
@@ -187,3 +187,15 @@ Your brief broke off at "Improved" under 3A, so the headings after A are my infe
 1. Should the two money interfaces be merged, or kept and clearly separated as "Goal" and "Budget"?
 2. Are bottom tabs on phones acceptable?
 3. Is this for your own use or for other users? That decides how much the sign-in and first-run screens matter.
+
+## Implementation status
+
+Done in `index.html` (not committed):
+
+- Today: joined date controls, Medicine card with streak, readable headings, bottom tabs on phones.
+- Money: Goal / Budget switch. Sign-in: plain-language intro, redirect and setup under "Trouble signing in?".
+- Fixes: items 1, 2 (as two labelled views), 3, 4, 5, 6, 8, 9, 10, 12, 13 (the "All Months" badge only), table header scope, chart labels, larger touch areas, pinned Chart.js.
+
+Still open: import preview on phones (11), one toast and in-app confirm dialogs (14), account menu (15), shared design tokens, icons in place of emoji, flatter cards, loading and offline states, other small text sizes.
+
+Contrast was not re-measured after the changes. Testing used an in-memory stand-in for Firebase, not a real account or device.
