@@ -5705,6 +5705,7 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
 
                 <!-- TRIPS & SPLITS TAB -->
                 <section id="tab-trips" class="tab-pane">
+                    <div id="tripActiveArea">
                     <!-- Trip Overview Hero Card -->
                     <div class="card balance-hero-card">
                         <div class="balance-hero-header">
@@ -5742,6 +5743,11 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                                 <span class="breakdown-label">Your Net Balance</span>
                                 <span class="breakdown-value" id="tripUserBalanceDisplay">€0.00</span>
                             </div>
+                        </div>
+                        <div class="trip-end-row">
+                            <label for="tripEndDate">End date</label>
+                            <input type="date" id="tripEndDate">
+                            <button type="button" id="endTripBtn" onclick="endTrip()">End trip</button>
                         </div>
                     </div>
 
@@ -5871,6 +5877,67 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
                                     </tr>
                                 </thead>
                                 <tbody id="tripExpensesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    </div>
+
+                    <!-- Start a new trip (shown once the current one has ended) -->
+                    <div class="card" id="newTripCard" hidden>
+                        <div class="card-header">
+                            <h2>Start a New Trip</h2>
+                        </div>
+                        <form id="newTripForm" onsubmit="startTrip(event)" class="trip-new-form">
+                            <div class="form-group">
+                                <label for="newTripName">Trip name</label>
+                                <input type="text" id="newTripName" placeholder="e.g. Porto weekend" required maxlength="60">
+                            </div>
+                            <div class="form-group">
+                                <label for="newTripMembers">Members (separate with commas)</label>
+                                <input type="text" id="newTripMembers" placeholder="You, Alex, Sam" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Start trip</button>
+                        </form>
+                    </div>
+
+                    <!-- Ended trips: one card each -->
+                    <div class="card" id="endedTripsCard" hidden>
+                        <div class="card-header">
+                            <h2>Ended Trips</h2>
+                        </div>
+                        <div id="endedTripList" class="breakdown-grid"></div>
+                    </div>
+
+                    <!-- Dashboard for one ended trip -->
+                    <div class="card" id="endedTripDashboard" hidden>
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <div>
+                                <h2 id="endedTripTitle"></h2>
+                                <span id="endedTripSubtitle" style="font-size: 12px; color: var(--color-fg-muted); font-weight: normal;"></span>
+                            </div>
+                            <button type="button" id="endedTripBack" onclick="closeEndedTrip()">Close</button>
+                        </div>
+                        <div class="balance-breakdown-item">
+                            <span class="breakdown-label">Total cash spent</span>
+                            <span class="breakdown-value" id="endedTripTotal"></span>
+                        </div>
+                        <h3>Paid by each member</h3>
+                        <div id="endedTripMembers" class="breakdown-grid"></div>
+                        <h3>Who owes whom</h3>
+                        <div id="endedTripSettlements" class="settlement-grid"></div>
+                        <h3>All split expenses</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Expense</th>
+                                        <th scope="col">Paid By</th>
+                                        <th scope="col">Split With</th>
+                                        <th scope="col" style="text-align: right;">Total Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="endedTripExpenses"></tbody>
                             </table>
                         </div>
                     </div>
@@ -6015,6 +6082,18 @@ nav.glass{border-radius:29px}
   #copyTxList .copy-row{flex-direction:column}
   #copyTxList .copy-repeat{border-left:0;border-top:1px solid rgba(255,255,255,.14);padding-left:40px}
 }
+/* End trip */
+#tripActiveArea{display:flex;flex-direction:column;gap:16px}
+#tripActiveArea[hidden],#budget-tracker-root #tab-trips .card[hidden]{display:none!important}
+.trip-end-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px;font-size:13px}
+#budget-tracker-root .trip-end-row input{width:auto;min-height:44px}
+#budget-tracker-root .trip-end-row button{min-height:44px}
+.trip-new-form{display:flex;flex-direction:column;gap:12px;max-width:420px}
+#budget-tracker-root button.ended-trip-card{display:block;width:100%;height:auto;text-align:left;cursor:pointer;color:inherit}
+#endedTripDashboard h3{font-size:15px;margin:18px 0 8px}
+:is(#endedTripList,#endedTripMembers) :is(.person-card-header,.person-stat-row){display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+:is(#endedTripList,#endedTripMembers) .person-card-header{font-size:16px;font-weight:600;margin-bottom:8px}
+:is(#endedTripList,#endedTripMembers) .person-stat-label{color:var(--color-fg-muted)}
 /* Budget and sign-in use the same tiles */
 #budget-tracker-root .app-container,#bt-auth-gate #login-screen.login-wrapper{background:var(--tile);border-color:var(--tile-edge);box-shadow:0 18px 40px -20px rgba(4,8,30,.6)}
 #budget-tracker-root .balance-hero-card,#budget-tracker-root .heatmap-detail-drawer{background:rgba(255,255,255,.06)!important;border-color:var(--tile-edge)!important;box-shadow:none!important}
@@ -7265,7 +7344,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
 <script type="module">
 
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, setDoc, getDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, setDoc, getDoc, getDocs, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, browserPopupRedirectResolver, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         
@@ -7624,6 +7703,14 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
         let tripMembers = ["You", "Alex", "Sam"];
         let tripExpenses = [];
         let tripName = "Vacation Trip";
+        // An ended trip is a record on the user doc: { id, name, members, endDate, expenseIds }.
+        // `tripExpenses` only ever holds the active trip's expenses.
+        let allTripExpenses = [];
+        let endedTrips = [];
+        let tripActive = true;
+        let tripExpensesLoaded = false;
+        let openTripId = null;
+        let endDateDay = null;
         let overviewChart, groceriesDonut, miscellaneousDonut, clothingDonut, eatingOutDonut;
 
         const currencySymbols = { EUR: '€', USD: '$', GBP: '£', INR: '₹' };
@@ -7873,6 +7960,12 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 tripName = (userDataCache && userDataCache.tripName) ? userDataCache.tripName : "Vacation Trip";
                 const tripTitleEl = document.getElementById('tripTitleDisplay');
                 if (tripTitleEl) tripTitleEl.textContent = tripName;
+                tripActive = userDataCache.tripActive !== false;
+                endedTrips = userDataCache.endedTrips || [];
+                allTripExpenses = [];
+                tripExpenses = [];
+                tripExpensesLoaded = false;
+                openTripId = null;
 
                 renderTripMembers();
 
@@ -7904,7 +7997,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
             if (userDataCache) userDataCache.currency = currentCurrency;
             await setDoc(doc(db, "users", currentUser.uid), { currency: currentCurrency }, { merge: true });
             updateDashboard();
-            updateTripDashboard();
+            refreshTrips();
             btAlert("Currency updated successfully!");
         });
 
@@ -10347,6 +10440,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
 
         async function addTripExpenseEntry(e) {
             e.preventDefault();
+            if (!tripActive) { btAlert('This trip has ended. Please start a new trip to add expenses.'); return; }
             const dateEl = document.getElementById('tripExpDate');
             const titleEl = document.getElementById('tripExpTitle');
             const amtEl = document.getElementById('tripExpAmount');
@@ -10395,6 +10489,7 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
         window.addTripExpenseEntry = addTripExpenseEntry;
 
         async function deleteTripExpense(id) {
+            if (endedExpenseIds().has(id)) { btAlert('This trip has ended, so its expenses cannot be deleted.'); return; }
             if (!confirm("Are you sure you want to delete this trip expense?")) return;
             try {
                 await deleteDoc(doc(db, "users", currentUser.uid, "tripExpenses", id));
@@ -10679,19 +10774,174 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
         }
         window.updateTripDashboard = updateTripDashboard;
 
+        const endedExpenseIds = () => new Set(endedTrips.flatMap(t => t.expenseIds || []));
+
+        function refreshTrips() {
+            const ended = endedExpenseIds();
+            tripExpenses = tripActive ? allTripExpenses.filter(e => !ended.has(e.id)) : [];
+            document.getElementById('tripActiveArea').hidden = !tripActive;
+            document.getElementById('newTripCard').hidden = tripActive;
+            const membersInput = document.getElementById('newTripMembers');
+            if (!tripActive && !membersInput.value) membersInput.value = tripMembers.join(', ');
+            syncTripEndDate();
+            updateTripDashboard();
+            renderEndedTrips();
+        }
+
+        // The end date starts on the day being viewed, and follows it when the day changes
+        function syncTripEndDate() {
+            const day = selectedDateKey || getTodayString();
+            if (day === endDateDay) return;
+            endDateDay = day;
+            document.getElementById('tripEndDate').value = day;
+        }
+        _btListeners.add(syncTripEndDate);
+
         function listenToTripExpenses() {
             if (unsubscribeTrips) unsubscribeTrips();
             const colRef = collection(db, "users", currentUser.uid, "tripExpenses");
-            unsubscribeTrips = onSnapshot(colRef, (snapshot) => {
-                tripExpenses = [];
+            const stopExpenses = onSnapshot(colRef, (snapshot) => {
+                allTripExpenses = [];
                 snapshot.forEach(docSnap => {
-                    tripExpenses.push({ id: docSnap.id, ...docSnap.data() });
+                    allTripExpenses.push({ id: docSnap.id, ...docSnap.data() });
                 });
-                updateTripDashboard();
+                tripExpensesLoaded = true;
+                refreshTrips();
             }, (err) => {
                 console.error("Trip expenses snapshot error:", err);
             });
+            // Trip status can change on another device, so follow the user doc too
+            const stopUser = onSnapshot(doc(db, "users", currentUser.uid), (snap) => {
+                const data = snap.exists() ? snap.data() : {};
+                tripActive = data.tripActive !== false;
+                endedTrips = data.endedTrips || [];
+                if (data.tripName) {
+                    tripName = data.tripName;
+                    document.getElementById('tripTitleDisplay').textContent = tripName;
+                }
+                if (data.tripMembers?.length && JSON.stringify(data.tripMembers) !== JSON.stringify(tripMembers)) {
+                    tripMembers = data.tripMembers;
+                    renderTripMembers();
+                }
+                if (userDataCache) Object.assign(userDataCache, { tripActive, endedTrips, tripName, tripMembers });
+                refreshTrips();
+            }, (err) => {
+                console.error("Trip status snapshot error:", err);
+            });
+            unsubscribeTrips = () => { stopExpenses(); stopUser(); };
         }
+
+        async function endTrip() {
+            if (!tripActive) return;
+            if (!tripExpensesLoaded) { btAlert('Please wait: trip expenses are still loading.'); return; }
+            const endDate = document.getElementById('tripEndDate').value;
+            if (!endDate) { btAlert('Please choose the day the trip ended.'); return; }
+            const lastDay = tripExpenses.map(e => e.date || '').sort().pop();
+            if (lastDay && endDate < lastDay) {
+                btAlert(`The trip cannot end before its last expense (${formatDisplayDate(lastDay)}).`);
+                return;
+            }
+            if (!confirm(`End "${tripName}" on ${formatDisplayDate(endDate)}? No more expenses can be added to it.`)) return;
+            const record = {
+                id: `trip_${Date.now()}`,
+                name: tripName,
+                members: [...tripMembers],
+                endDate,
+                expenseIds: tripExpenses.map(e => e.id)
+            };
+            try {
+                // one write, so a trip is never left half ended
+                await setDoc(doc(db, "users", currentUser.uid), { tripActive: false, endedTrips: arrayUnion(record) }, { merge: true });
+                btAlert(`Ended ${record.name}.`);
+            } catch (err) {
+                btAlert("Failed to end trip: " + err.message);
+            }
+        }
+        window.endTrip = endTrip;
+
+        async function startTrip(e) {
+            e.preventDefault();
+            const name = document.getElementById('newTripName').value.trim();
+            const members = [...new Set(document.getElementById('newTripMembers').value.split(',').map(m => m.trim()).filter(Boolean))];
+            if (!name || !members.length) { btAlert('Please enter a trip name and at least one member.'); return; }
+            try {
+                await setDoc(doc(db, "users", currentUser.uid), { tripActive: true, tripName: name, tripMembers: members }, { merge: true });
+                e.target.reset();
+            } catch (err) {
+                btAlert("Failed to start trip: " + err.message);
+            }
+        }
+        window.startTrip = startTrip;
+
+        const expensesOf = trip => {
+            const ids = new Set(trip.expenseIds || []);
+            return allTripExpenses.filter(e => ids.has(e.id))
+                .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+        };
+        const totalOf = expenses => expenses.reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
+
+        function renderEndedTrips() {
+            const fmt = getFormatter();
+            const list = document.getElementById('endedTripList');
+            list.innerHTML = '';
+            [...endedTrips].sort((a, b) => b.endDate.localeCompare(a.endDate)).forEach(trip => {
+                const expenses = expensesOf(trip);
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'person-breakdown-card ended-trip-card';
+                card.onclick = () => { openTripId = trip.id; renderEndedTrips(); document.getElementById('endedTripDashboard').scrollIntoView({ block: 'nearest' }); };
+                card.innerHTML = `
+                    <div class="person-card-header"><span class="person-card-name">${escapeHtml(trip.name)}</span><span class="person-net-pill net-zero">Ended</span></div>
+                    <div class="person-stat-row"><span class="person-stat-label">Ended on</span><span class="person-stat-value">${formatDisplayDate(trip.endDate)}</span></div>
+                    <div class="person-stat-row"><span class="person-stat-label">Total spent</span><span class="person-stat-value">${fmt.format(totalOf(expenses))}</span></div>
+                    <div class="person-stat-row"><span class="person-stat-label">${expenses.length} expense${expenses.length === 1 ? '' : 's'}</span><span class="person-stat-value">${trip.members.length} member${trip.members.length === 1 ? '' : 's'}</span></div>`;
+                list.appendChild(card);
+            });
+            document.getElementById('endedTripsCard').hidden = !endedTrips.length;
+            renderEndedTripDashboard();
+        }
+
+        function renderEndedTripDashboard() {
+            const panel = document.getElementById('endedTripDashboard');
+            const trip = endedTrips.find(t => t.id === openTripId);
+            panel.hidden = !trip;
+            if (!trip) return;
+            const fmt = getFormatter();
+            const expenses = expensesOf(trip);
+            // same split maths as an active trip
+            const { paid, share, net, settlements, allPeople } = calculateSettlements(trip.members, expenses);
+            document.getElementById('endedTripTitle').textContent = trip.name;
+            document.getElementById('endedTripSubtitle').textContent = `Ended on ${formatDisplayDate(trip.endDate)}`;
+            document.getElementById('endedTripTotal').textContent = fmt.format(totalOf(expenses));
+
+            const members = document.getElementById('endedTripMembers');
+            members.innerHTML = '';
+            allPeople.forEach(person => {
+                const n = net[person] || 0;
+                const card = document.createElement('div');
+                card.className = 'person-breakdown-card';
+                card.dataset.member = person;
+                card.innerHTML = `
+                    <div class="person-card-header"><span class="person-card-name">${escapeHtml(person)}</span></div>
+                    <div class="person-stat-row"><span class="person-stat-label">Total paid</span><span class="person-stat-value" data-paid>${fmt.format(paid[person] || 0)}</span></div>
+                    <div class="person-stat-row"><span class="person-stat-label">Fair share</span><span class="person-stat-value">${fmt.format(share[person] || 0)}</span></div>
+                    <div class="person-stat-row"><span class="person-stat-label">Net balance</span><span class="person-stat-value ${n > 0.009 ? 'status-success' : (n < -0.009 ? 'status-danger' : '')}">${n > 0.009 ? '+' : (n < -0.009 ? '-' : '')}${fmt.format(Math.abs(n))}</span></div>`;
+                members.appendChild(card);
+            });
+
+            document.getElementById('endedTripSettlements').innerHTML = settlements.length
+                ? settlements.map(t => `<div class="settlement-card"><div class="settlement-flow"><span class="settle-person">${escapeHtml(t.from)}</span><span class="settle-arrow">owes →</span><span class="settle-person">${escapeHtml(t.to)}</span></div><div class="settle-amount">${fmt.format(t.amount)}</div></div>`).join('')
+                : '<div class="empty-settlement"><span>Nobody owes anything.</span></div>';
+
+            document.getElementById('endedTripExpenses').innerHTML = expenses.length
+                ? expenses.map(x => `<tr><td>${formatDisplayDate(x.date)}</td><td><strong>${escapeHtml(x.title || 'Expense')}</strong></td><td>${escapeHtml(x.paidBy || 'You')}</td><td>${escapeHtml((x.splitAmong || []).join(', '))}</td><td style="text-align: right; font-weight: 600;">${fmt.format(x.amount || 0)}</td></tr>`).join('')
+                : '<tr><td colspan="5" class="empty-state">This trip had no expenses.</td></tr>';
+        }
+
+        window.closeEndedTrip = function () {
+            openTripId = null;
+            renderEndedTripDashboard();
+        };
 
         function copyTripSettlementPlan() {
             if (tripExpenses.length === 0) {
@@ -10843,6 +11093,8 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 btAlert("Please enter a valid amount.");
                 return;
             }
+
+            if (endedExpenseIds().has(id)) { btAlert('This trip has ended, so its expenses cannot be changed.'); return; }
 
             const saveBtn = document.getElementById('saveEditTripExpBtn');
             if (saveBtn) {
