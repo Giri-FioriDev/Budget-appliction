@@ -4547,6 +4547,76 @@ body.import-modal-open {
     }
 }
 
+/* Needs / Wants / Savings Overview summary-stats: prevent overlap on narrow mobile screens */
+#budget-tracker-root .summary-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin-bottom: 8px;
+}
+#budget-tracker-root .summary-stats .amount {
+    font-size: clamp(1.6rem, 6vw, 2.2rem) !important;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+#budget-tracker-root .summary-stats .target {
+    font-size: 0.9rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin-left: auto;
+}
+@media (max-width: 520px) {
+    #budget-tracker-root .summary-stats {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    #budget-tracker-root .summary-stats .target {
+        margin-left: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Needs / Wants / Savings Overview summary-stats: prevent overlap on narrow mobile screens */
+#budget-tracker-root .summary-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin-bottom: 8px;
+}
+#budget-tracker-root .summary-stats .amount {
+    font-size: clamp(1.6rem, 6vw, 2.2rem) !important;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+#budget-tracker-root .summary-stats .target {
+    font-size: 0.9rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin-left: auto;
+}
+@media (max-width: 520px) {
+    #budget-tracker-root .summary-stats {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    #budget-tracker-root .summary-stats .target {
+        margin-left: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
 </style>
 </head>
 <body>
