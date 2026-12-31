@@ -6008,6 +6008,8 @@ nav.glass{border-radius:29px}
 #copyTxList .copy-amt{white-space:nowrap;font-variant-numeric:tabular-nums}
 #copyTxList .copy-repeat{flex:none;gap:6px;font-size:13px;white-space:nowrap;border-left:1px solid rgba(255,255,255,.14)}
 #copyTxList .copy-dupe>*{opacity:.6}
+#copyHint{margin:0;font-size:14px;color:#ffd08a}
+#copyModal #copyConfirmBtn:disabled{opacity:.45;cursor:default}
 @media(max-width:520px){
   #copyModal .copy-months{grid-template-columns:1fr!important}
   #copyTxList .copy-row{flex-direction:column}
@@ -6252,6 +6254,7 @@ nav.glass{border-radius:29px}
                     <a href="#" onclick="toggleCopyRepeat(true); return false;">Make all repeat</a>
                     <a href="#" onclick="toggleCopyRepeat(false); return false;">Make none repeat</a>
                 </div>
+                <p id="copyHint" role="status" hidden></p>
                 <div id="copyTxList"></div>
             </div>
             <div class="modal-footer">
@@ -8129,7 +8132,25 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
         window.closeCopyModal = function () {
             document.getElementById('copyModal').style.display = 'none';
         };
+        function updateCopyButton() {
+            const rows = document.querySelectorAll('#copyTxList .copy-row');
+            const n = document.querySelectorAll('#copyTxList .copy-pick:checked').length;
+            const btn = document.getElementById('copyConfirmBtn');
+            btn.disabled = !n;
+            btn.textContent = n ? `Copy ${n} ${n === 1 ? 'entry' : 'entries'}` : 'Copy selected';
+            const hint = document.getElementById('copyHint');
+            hint.hidden = !rows.length || n > 0;
+            const allThere = [...rows].every(r => r.classList.contains('copy-dupe'));
+            hint.textContent = allThere
+                ? 'Everything from that month is already in the month you are copying to. Tick an entry to add it again.'
+                : 'Tick at least one entry to copy.';
+        }
+        document.getElementById('copyTxList').addEventListener('change', updateCopyButton);
         window.renderCopyList = function () {
+            drawCopyList();
+            updateCopyButton();
+        };
+        function drawCopyList() {
             const src = document.getElementById('copySourceMonth').value;
             const dst = document.getElementById('copyTargetMonth').value;
             const list = document.getElementById('copyTxList');
@@ -8183,14 +8204,16 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 row.append(main, rep);
                 list.appendChild(row);
             });
-        };
+        }
         window.toggleCopyAll = function (on) {
             document.querySelectorAll('#copyTxList .copy-pick').forEach(cb => cb.checked = on);
+            updateCopyButton();
         };
         window.selectRecurringOnly = function () {
             document.querySelectorAll('#copyTxList .copy-pick').forEach(cb => {
-                cb.checked = !!copySourceTxs[cb.dataset.idx].recurring;
+                cb.checked = !!copySourceTxs[cb.dataset.idx].recurring && !cb.closest('.copy-dupe');
             });
+            updateCopyButton();
         };
         window.toggleCopyRepeat = function (on) {
             document.querySelectorAll('#copyTxList .copy-repeat-cb').forEach(cb => cb.checked = on);
@@ -8211,21 +8234,17 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
             });
             const btn = document.getElementById('copyConfirmBtn');
             btn.disabled = true;
+            btn.textContent = 'Copying…';
             try {
                 await writeCopies(items);
                 closeCopyModal();
-                if (dst !== selectedMonthKey) {
-                    selectedMonthKey = dst;
-                    const mInput = document.getElementById('selectedMonthInput');
-                    if (mInput) mInput.value = dst;
-                    updateIncomeForMonth();
-                    updateDashboard();
-                }
+                // moves the whole Money screen, date at the top included, to the month copied into
+                if (dst !== selectedMonthKey) window.BudgetBridge.setSelectedMonth(dst);
                 btAlert(`Copied ${items.length} transaction${items.length === 1 ? '' : 's'} to ${dst}.`);
             } catch (err) {
                 btAlert('Copy failed: ' + err.message);
             } finally {
-                btn.disabled = false;
+                updateCopyButton();
             }
         };
 
