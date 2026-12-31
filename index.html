@@ -2275,8 +2275,6 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
             border-left-width: 4px;
             border-radius: 14px;
         }
-#budget-tracker-root #copyTxList label { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.09); border-radius: 12px; }
-#budget-tracker-root #copyTxList label:hover { background: rgba(255, 255, 255, 0.08); }
 #budget-tracker-root header h1 { background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: #ffffff; color: #ffffff; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9), 0 0 24px rgba(90, 162, 255, 0.45); }
 #budget-tracker-root header p { color: #d5dbe6; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95); }
 #budget-tracker-root .month-label { color: #d5dbe6; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
@@ -2551,7 +2549,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
         }
 #budget-tracker-root input[type="checkbox"]:focus { box-shadow: 0 0 0 3px rgba(241, 237, 228, 0.18); }
 #budget-tracker-root label.recurring-check { font-size: 13px; gap: 8px; line-height: 1.3; }
-#budget-tracker-root .recurring-check input[type="checkbox"], #budget-tracker-root #copyTxList label input[type="checkbox"] { width: 18px; height: 18px; }
+#budget-tracker-root .recurring-check input[type="checkbox"] { width: 18px; height: 18px; }
 #budget-tracker-root td { overflow-wrap: anywhere; }
 #budget-tracker-root td.amount-col, #budget-tracker-root .actions-cell { white-space: nowrap; overflow-wrap: normal; }
 @media (max-width: 640px) {
@@ -2587,7 +2585,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 #budget-tracker-root .month-step { min-height: 42px; height: 42px; width: 42px; flex-shrink: 0; }
 #budget-tracker-root .UnderlineNav-item, #budget-tracker-root .subnav-item { min-height: 0; }
 #budget-tracker-root .btn-toggle-eye, #budget-tracker-root .toast button, .toast button { min-height: 0; }
-#budget-tracker-root input[type="checkbox"], #budget-tracker-root input[type="radio"], #budget-tracker-root .recurring-check input[type="checkbox"], #budget-tracker-root #copyTxList label input[type="checkbox"] { width: 20px; height: 20px; min-width: 20px; }
+#budget-tracker-root input[type="checkbox"], #budget-tracker-root input[type="radio"], #budget-tracker-root .recurring-check input[type="checkbox"] { width: 20px; height: 20px; min-width: 20px; }
 #budget-tracker-root label.recurring-check { font-size: 14px; padding: 6px 0; }
 #budget-tracker-root .table-container {
                 max-height: 60vh;
@@ -2641,12 +2639,6 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 /* --- Budget style block 6 (scoped) --- */
 #budget-tracker-root .recurring-check { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--color-fg-muted); cursor: pointer; }
 #budget-tracker-root .recurring-check input { width: auto; margin: 0; }
-#budget-tracker-root #copyTxList { display: flex; flex-direction: column; gap: 6px; }
-#budget-tracker-root #copyTxList label { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 8px; border: 1px solid var(--color-border-muted); border-radius: 6px; cursor: pointer; }
-#budget-tracker-root #copyTxList label input { width: auto; margin: 0; }
-#budget-tracker-root #copyTxList .copy-repeat { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--color-fg-muted); white-space: nowrap; padding-left: 8px; border-left: 1px solid var(--color-border-muted); }
-#budget-tracker-root #copyTxList .copy-amt { margin-left: auto; white-space: nowrap; }
-#budget-tracker-root #copyTxList .copy-dupe { opacity: .55; }
 </style>
 
 <style id="bt-frosted-glass">
@@ -6006,6 +5998,21 @@ nav.glass{border-radius:29px}
 /* Money: day arrows under the Goal / Budget switch */
 #v-money .head{flex-direction:column;align-items:flex-start;gap:10px}
 #v-money .head .step .pill{background:var(--tile-solid);color:#fff}
+/* Copy from month list (the popup sits outside #budget-tracker-root) */
+#copyTxList{display:flex;flex-direction:column;gap:8px}
+#copyTxList .copy-row{display:flex;align-items:stretch;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.04);font-size:14px}
+#copyTxList label{display:flex;align-items:center;gap:10px;margin:0;padding:8px 12px;min-height:44px;cursor:pointer;text-transform:none;letter-spacing:normal}
+#copyTxList input[type=checkbox]{flex:none;width:18px;height:18px;margin:0}
+#copyTxList .copy-main{flex:1;min-width:0}
+#copyTxList .copy-name{flex:1;min-width:0;overflow-wrap:anywhere}
+#copyTxList .copy-amt{white-space:nowrap;font-variant-numeric:tabular-nums}
+#copyTxList .copy-repeat{flex:none;gap:6px;font-size:13px;white-space:nowrap;border-left:1px solid rgba(255,255,255,.14)}
+#copyTxList .copy-dupe>*{opacity:.6}
+@media(max-width:520px){
+  #copyModal .copy-months{grid-template-columns:1fr!important}
+  #copyTxList .copy-row{flex-direction:column}
+  #copyTxList .copy-repeat{border-left:0;border-top:1px solid rgba(255,255,255,.14);padding-left:40px}
+}
 /* Budget and sign-in use the same tiles */
 #budget-tracker-root .app-container,#bt-auth-gate #login-screen.login-wrapper{background:var(--tile);border-color:var(--tile-edge);box-shadow:0 18px 40px -20px rgba(4,8,30,.6)}
 #budget-tracker-root .balance-hero-card,#budget-tracker-root .heatmap-detail-drawer{background:rgba(255,255,255,.06)!important;border-color:var(--tile-edge)!important;box-shadow:none!important}
@@ -6228,7 +6235,7 @@ nav.glass{border-radius:29px}
                 <button type="button" class="modal-close-btn" onclick="closeCopyModal()">✕</button>
             </div>
             <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; flex: 1 1 auto; min-height: 0;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="copy-months" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                     <div class="form-group">
                         <label for="copySourceMonth">Copy from</label>
                         <input type="month" id="copySourceMonth" onchange="renderCopyList()">
@@ -8148,19 +8155,20 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
             list.innerHTML = '';
             copySourceTxs.forEach((t, i) => {
                 const dupe = isDuplicateIn(dst, { ...t, seriesId: t.recurring ? (t.seriesId || t.id) : undefined });
-                const row = document.createElement('label');
-                if (dupe) row.className = 'copy-dupe';
+                const row = document.createElement('div');
+                row.className = dupe ? 'copy-row copy-dupe' : 'copy-row';
                 const cb = document.createElement('input');
                 cb.type = 'checkbox';
                 cb.className = 'copy-pick';
                 cb.dataset.idx = i;
                 cb.checked = !dupe;
                 const text = document.createElement('span');
+                text.className = 'copy-name';
                 text.textContent = `${t.category} · ${t.type}${dupe ? ' (already in target)' : ''}`;
                 const amt = document.createElement('span');
                 amt.className = 'copy-amt';
                 amt.textContent = fmt.format(t.amount);
-                const rep = document.createElement('span');
+                const rep = document.createElement('label');
                 rep.className = 'copy-repeat';
                 rep.title = 'Make this a repeating monthly transaction';
                 const repCb = document.createElement('input');
@@ -8169,7 +8177,10 @@ Wd=innerWidth;Ht=innerHeight;Object.assign(C,shot());Object.assign(C1,C);window.
                 repCb.dataset.idx = i;
                 repCb.checked = !!t.recurring;
                 rep.append(repCb, document.createTextNode('🔁 Repeat'));
-                row.append(cb, text, amt, rep);
+                const main = document.createElement('label');
+                main.className = 'copy-main';
+                main.append(cb, text, amt);
+                row.append(main, rep);
                 list.appendChild(row);
             });
         };
