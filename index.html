@@ -5026,8 +5026,11 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
   #v-goals .head h1{font-size:clamp(30px,8vw,42px);line-height:1.1;word-break:break-word}
   #v-goals .pct{font-size:clamp(28px,7.5vw,40px)}
   #v-goals .head p{font-size:15px;margin-top:6px;line-height:1.4}
-  #stairs{position:absolute;height:min(46vh,360px);inset:0 0 auto;overflow:hidden}
-  .gspace{height:clamp(190px,30vh,280px);flex:none}
+  /* the staircase is drawn by the camera, so the cards start below where it lands on screen */
+  #v-goals{--stair-base:calc(39vh + 8.2vw);--stair-base:calc(39dvh + 8.2vw)}
+  #stairs{position:absolute;inset:0 0 auto;height:calc(var(--stair-base) + 40px);overflow:hidden}
+  .gtop{display:flex;flex-direction:column;min-height:calc(var(--stair-base) - 8px)}
+  .gspace{min-height:150px;flex:1}
   .gdock{flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%}
   .gcards{display:grid;grid-template-columns:1fr;gap:10px;width:100%;margin:0;padding:0;overflow:visible}
   .gcard{width:100%;min-width:0;padding:12px 16px;border-radius:22px;gap:12px}
@@ -5054,9 +5057,16 @@ body.city-focus #v-today .med-wrap{opacity:0;transform:translateY(14px);pointer-
   .gcard{padding:10px 12px}
   #steps{padding:14px 12px}
 }
-@media(min-width:901px){.gspace{flex:1}}
+@media(max-width:900px) and (min-aspect-ratio:19/20){#v-goals{--stair-base:84vh;--stair-base:84dvh}}
+@media(min-width:901px){.gtop{display:contents}.gspace{flex:1}}
+/* Goals: tap the background to see the whole staircase */
+#v-goals .head,.gdock,#steps{transition:opacity .38s var(--out),transform .42s var(--out)}
+body.stairs-focus #v-goals .head,
+body.stairs-focus #v-goals .gdock,
+body.stairs-focus #steps,
+body.stairs-focus #foot{opacity:0;transform:translateY(14px);pointer-events:none}
 </style>
-<section id="v-goals" hidden><div id="stairs"></div><div class="view"><div class="head" style="position:relative;z-index:2"><div><h1 id="gtitle"></h1><p id="gsub"></p></div><button class="pill" id="gedit" style="margin-bottom:6px">Edit steps</button></div><div class="gspace"></div>
+<section id="v-goals" hidden><div id="stairs"></div><div class="view"><div class="gtop"><div class="head" style="position:relative;z-index:2"><div><h1 id="gtitle"></h1><p id="gsub"></p></div><button class="pill" id="gedit" style="margin-bottom:6px">Edit steps</button></div><div class="gspace"></div></div>
   <div class="gdock" style="display:flex;gap:14px;position:relative;z-index:2"><div class="gcards" id="gcards"></div><form id="gf" class="inline"><input class="field" style="background:rgba(20,16,60,.34);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)" id="gn" maxlength="40" placeholder="New goal" aria-label="New goal"><button class="btn">Add</button></form></div>
   <div class="glass card" id="steps" hidden></div></div></section>
 
@@ -6880,8 +6890,8 @@ function paint(){City(c=>{const T=D.target||{},S=savedTotal(),p=view==='today'?s
 function draw(){VIEWS[view]();paint()}
 function thumb(){const a=$('#tabs a[aria-current]');if(!a)return;const t=$('#thumb');t.style.width=a.offsetWidth+'px';t.style.transform=`translateX(${a.offsetLeft}px)`}
 function setMoneyView(v){document.body.dataset.money=v;$$('[data-mview]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mview===v));draw();if(v==='budget')window.BudgetBridge?.onShow()}
-function go(v){view=VIEWS[v]?v:'today';document.body.dataset.view=view;lit=false;if(focusCity){focusCity=false;clearTimeout(focusT);document.body.classList.remove('city-focus');$('#sky')?.classList.remove('on-win')}for(const k in VIEWS)$('#v-'+k).hidden=k!==view;$$('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view));thumb();draw();if(view==='money'&&window.BudgetBridge)window.BudgetBridge.onShow();scrollTo(0,0)}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&focusCity)setCityFocus(false);if((e.key==='Enter'||e.key===' ')&&e.target?.closest?.('[data-medpill]')){e.preventDefault();e.target.closest('[data-medpill]').click()}});addEventListener('hashchange',()=>go(location.hash.slice(1)));addEventListener('resize',thumb);addEventListener('city',()=>{paint()});addEventListener('resize',()=>view==='money'&&VIEWS.money());document.fonts?.ready.then(thumb);
+function go(v){view=VIEWS[v]?v:'today';document.body.dataset.view=view;document.body.classList.remove('stairs-focus');lit=false;if(focusCity){focusCity=false;clearTimeout(focusT);document.body.classList.remove('city-focus');$('#sky')?.classList.remove('on-win')}for(const k in VIEWS)$('#v-'+k).hidden=k!==view;$$('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view));thumb();draw();if(view==='money'&&window.BudgetBridge)window.BudgetBridge.onShow();scrollTo(0,0)}
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(focusCity)setCityFocus(false);document.body.classList.remove('stairs-focus')}if((e.key==='Enter'||e.key===' ')&&e.target?.closest?.('[data-medpill]')){e.preventDefault();e.target.closest('[data-medpill]').click()}});addEventListener('hashchange',()=>go(location.hash.slice(1)));addEventListener('resize',thumb);addEventListener('city',()=>{paint()});addEventListener('resize',()=>view==='money'&&VIEWS.money());document.fonts?.ready.then(thumb);
 
 /* edges bend what is behind them, like a real lens. Chromium only, other browsers keep plain frosted glass */
 if(navigator.userAgentData?.brands?.some(b=>b.brand==='Chromium')&&innerWidth>700){const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('width',0);sv.setAttribute('height',0);sv.style.position='absolute';document.body.append(sv);let id=0;
@@ -6934,7 +6944,9 @@ document.addEventListener('click',e=>{if(inBudget(e.target))return;const t=e.tar
  else if(q('#sample')){demo?unsample():sample()}
  else if(!q('.glass,button,input,a,textarea,select,label')){
    if(window.__cityJustDragged&&Date.now()-window.__cityJustDragged<160)return;
-   if(view==='today'||view==='year'){
+   if(view==='goals'){
+     if(document.body.classList.toggle('stairs-focus'))scrollTo({top:0,behavior:'smooth'});
+   }else if(view==='today'||view==='year'){
      if(!focusCity){setCityFocus(true)}
      else{City(c=>{const i=c.pick(e.clientX,e.clientY);if(i>=0&&ALL[i]){c.flash(i,1);setSel(ALL[i]);draw();clearTimeout(focusT);focusT=setTimeout(()=>setCityFocus(false),260)}else{setCityFocus(false)}})}
    }else{
